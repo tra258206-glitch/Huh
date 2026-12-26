@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src data:; media-src 'self' blob:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Huh? Hear yourself through Grandma's ears</title>
+<meta name="description" content="Say a sentence and hear what is left of it in a hard-of-hearing ear. Then find out what helps: closer, slower, or the TV off.">
+<meta name="theme-color" content="#cbe6d6">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23cbe6d6'/%3E%3Crect y='42' width='64' height='22' fill='%231f6b57'/%3E%3Cpath d='M22 22c0-9 6-13 12-13s12 4 12 11c0 9-10 9-10 18v4h-9v-5c0-10 9-11 9-16 0-3-2-4-4-4-3 0-4 2-4 5z' fill='%23cc2f23'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <pattern id="dots" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(18)"><rect width="9" height="9" fill="#f0b13c"/><circle cx="2.500" cy="2.500" r="1.100" fill="#fce3a6"/><circle cx="7" cy="7" r="1.100" fill="#c9781f"/></pattern>
+    <pattern id="tile" width="36" height="36" patternUnits="userSpaceOnUse"><rect width="36" height="36" fill="#f3efe2"/><path d="M0 0h12a12 12 0 0 1-12 12zM36 0v12A12 12 0 0 1 24 0zM0 36V24a12 12 0 0 1 12 12zM36 36H24a12 12 0 0 1 12-12z" fill="#2f6f8f"/><path d="M18 8l3.500 6.500L28 18l-6.500 3.500L18 28l-3.500-6.500L8 18l6.500-3.500z" fill="#e0912f"/><circle cx="18" cy="18" r="2.600" fill="#f3efe2"/><path d="M0 0h36v36H0z" fill="none" stroke="#c9c2ad" stroke-width="1"/></pattern>
+  </defs>
+</svg>
+
+<section id="wall">
+  <header>
+    <h1 data-t="name"></h1>
+    <p data-t="sub"></p>
+    <div class="lang" role="group" aria-label="Language"><button type="button" data-lang="en" lang="en" aria-label="English">EN</button><button type="button" data-lang="vi" lang="vi" aria-label="Tiếng Việt">VI</button></div>
+  </header>
+
+  <div id="sentence" role="img"></div>
+  <p id="verdict" aria-live="polite"></p>
+  <div class="listen">
+    <button type="button" id="playYou"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3l12 7-12 7z"/></svg><span data-t="playYou"></span></button>
+    <button type="button" id="playHer"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3l12 7-12 7z"/></svg><span data-t="playHer"></span></button>
+  </div>
+
+  <div id="room">
+    <div id="door" aria-hidden="true"><svg viewBox="0 0 90 170" preserveAspectRatio="none"><path d="M0 0h90v170H0z" fill="#8a4b2a"/><path d="M8 8h74v162H8z" fill="#f7dfa0"/><path d="M8 100h74v70H8z" fill="#ecc777"/><path d="M8 52h30v6H8zM16 58v16h14V58zM52 22h30v24H52z" fill="#c98a3d"/><path d="M56 26h22v16H56z" fill="#9ed3e6"/></svg></div>
+    <div id="calendar" aria-hidden="true"><i></i><b></b><span></span></div>
+    <button type="button" id="tv" aria-pressed="true">
+      <svg viewBox="0 0 130 160" aria-hidden="true">
+        <path d="M46 30L30 4M62 30L84 2" stroke="#26343b" stroke-width="2.500" stroke-linecap="round"/><circle cx="30" cy="4" r="2.500" fill="#26343b"/><circle cx="84" cy="2" r="2.500" fill="#26343b"/>
+        <rect x="10" y="28" width="96" height="68" rx="7" fill="#8a4b2a"/><rect x="17" y="35" width="66" height="54" rx="9" fill="#26343b"/>
+        <g class="on"><rect x="20" y="38" width="60" height="48" rx="8" fill="#9ed3e6"/><path d="M34 86c0-14 6-20 16-20s16 6 16 20z" fill="#26343b"/><circle cx="50" cy="55" r="10" fill="#ebb88c"/><path d="M40 53c0-9 5-12 10-12s10 3 10 12c-6-1-10-3-12-6-1 3-4 5-8 6z" fill="#1e2326"/><ellipse class="talk" cx="50" cy="60" rx="2.600" ry="2" fill="#7a1f1b"/></g>
+        <circle cx="94" cy="46" r="5" fill="#e8c99a"/><circle cx="94" cy="61" r="5" fill="#e8c99a"/><path d="M89 74h10M89 79h10M89 84h10" stroke="#5b2e17" stroke-width="2"/>
+        <path d="M2 96h126v7H2z" fill="#a9623a"/><path d="M6 103h118v48H6z" fill="#8a4b2a"/><path d="M11 108h52v38H11zM67 108h52v38H67z" fill="#a9623a"/><circle cx="58" cy="127" r="2" fill="#f0b13c"/><circle cx="72" cy="127" r="2" fill="#f0b13c"/><path d="M12 151h8v9h-8zM110 151h8v9h-8z" fill="#6b381f"/>
+        <path d="M112 66q0-4 4-4h5q4 0 4 4v30h-13z" fill="#d2342a"/><path d="M113 57q0-3 3-3h5q3 0 3 3v6h-11z" fill="#e9edeb"/><circle cx="118.500" cy="80" r="3.600" fill="#f7d46b"/><circle cx="118.500" cy="80" r="1.500" fill="#fff"/>
+      </svg><span id="tvLabel"></span>
+    </button>
+    <p id="bubble" aria-live="polite"></p>
+    <div id="gran" aria-hidden="true">
+      <svg viewBox="40 10 90 176">
+        <path d="M112 58q0-6 6-6h3q6 0 6 6v124h-9v-48h-6z" fill="#8a4b2a"/><path d="M112 66h-5v58h5z" fill="#a9623a"/><path d="M64 132h7v50h-7z" fill="#6b381f"/>
+        <path d="M104 106c4 10 2 22-6 24l-34 3c-3 12-4 26-4 39h-13c-2-18-1-34 2-46 2-8 8-12 16-13z" fill="#26343b"/><path d="M60 170H46c-7 3-12 6-13 10h29z" fill="#d2342a"/>
+        <path d="M78 66c-6 8-7 26-5 46 1 9 3 14 6 17h27c5-3 7-11 7-24 0-19-3-32-10-39-6-6-18-7-25 0z" fill="url(#dots)"/>
+        <path d="M56 99h62v8H56q-4 0-4-4t4-4z" fill="#a9623a"/><path d="M60 107h7v20h-7z" fill="#8a4b2a"/><path d="M50 127h72v9H50q-3 0-3-4.500t3-4.500z" fill="#a9623a"/><path d="M52 136h8v46h-8z" fill="#8a4b2a"/>
+        <path d="M82 58h17v12c-5 6-13 6-17 0z" fill="#d99e72"/><circle cx="111" cy="33" r="9.500" fill="#c3cbc8"/>
+        <path d="M68 40c-1-14 9-23 22-23 14 0 22 10 21 24-1 12-8 23-20 23-13 0-21-9-23-24z" fill="#ebb88c"/><path d="M69 34c2-14 12-21 24-20 13 1 21 12 19 27-1 6-3 11-7 15-2-8-3-15-8-20-8 1-18 0-28-2z" fill="#d8dedb"/><path d="M68 42c-3 3-5 6-5 8s3 2 6 2z" fill="#ebb88c"/>
+        <path d="M91 46c0-6 9-7 10 0 0 5-4 8-7 9-2 0-3-5-3-9z" fill="#f3c9a2"/><circle cx="75" cy="43" r="6" fill="#fff" fill-opacity=".35" stroke="#26343b" stroke-width="1.700"/><path d="M81 43l12-1" stroke="#26343b" stroke-width="1.700"/>
+        <g class="lost"><circle cx="74" cy="43" r="1.700" fill="#26343b"/><path d="M71 57c2 1 4 1 6 0" stroke="#8e3b2b" stroke-width="1.800" stroke-linecap="round" fill="none"/>
+          <path d="M101 58c3-3 9-8 10-15 1-6-2-10-6-9-5 1-6 7-7 12l-3 7z" fill="#e8b083"/><path d="M92 47c0-6 9-7 10 0 0 5-4 8-7 9-2 0-3-5-3-9z" fill="#f3c9a2"/><path d="M95 47c0-3 5-3 4 1-1 2-2 2-3 4" stroke="#c98255" stroke-width="1.500" fill="none" stroke-linecap="round"/><path d="M72 98c-5-3-5-9-1-13l24-31 9 6-20 35c-3 4-8 6-12 3z" fill="#e8b083"/><path d="M92 72c-7 1-18 8-23 16-3 6 0 12 6 11 9-2 20-9 25-16z" fill="#e09a2b"/></g>
+        <g class="got"><path d="M71.500 43.500c1-2 4-2 5 0" stroke="#26343b" stroke-width="1.600" fill="none" stroke-linecap="round"/><path d="M70 54c2 4 7 5 10 1" stroke="#8e3b2b" stroke-width="1.900" stroke-linecap="round" fill="none"/><path d="M94 72c-5 4-9 14-11 25-1 7 9 9 12 2 3-8 7-17 9-23z" fill="#e09a2b"/><path d="M83 95c-6 3-14 6-19 6-4 0-4 6 0 7 8 1 20-2 27-7z" fill="#e8b083"/></g>
+      </svg>
+    </div>
+    <div id="floor" aria-hidden="true"><svg width="100%" height="100%"><rect width="100%" height="100%" fill="url(#tile)"/></svg></div>
+    <div id="tape" aria-hidden="true"><span></span></div>
+    <div id="you" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="100">
+      <svg viewBox="6 4 60 184" aria-hidden="true">
+        <path d="M30 182c-1-22-1-44 1-66h20c2 24 2 46 1 66H43l-2-46-3 46z" fill="#2c4a7c"/><path d="M29 180h12c4 1 5 4 5 7H28zM42 180h11c4 1 6 4 6 7H42z" fill="#fff"/><path d="M26 70c1-8 7-13 15-13s13 5 14 12l2 50H25z" fill="#d2342a"/><path d="M35 46h12v13c-3 4-9 4-12 0z" fill="#d99e72"/><path d="M22 22c-6 4-11 14-12 25-1 6 5 6 7 1 2-6 6-10 11-14z" fill="#1e2326"/><path d="M26 30c0-11 7-18 16-18s16 7 16 18c0 12-6 21-16 21s-16-9-16-21z" fill="#ebb88c"/><path d="M56 30c3 2 6 6 6 7.500s-3 2-6 1.500z" fill="#ebb88c"/><path d="M24 34C21 18 30 8 43 8c9 0 15 5 17 12-5 2-10 3-15 2-4 4-7 6-9 6 0 5-2 9-5 13-4-1-6-4-7-7z" fill="#1e2326"/><circle cx="52" cy="31.500" r="1.700" fill="#1e2326"/><path d="M49.500 27c1.500-1 3.500-1 5 0" stroke="#1e2326" stroke-width="1.500" fill="none" stroke-linecap="round"/><path class="talk" d="M50 43c3-1.500 6-1.500 8 0-1 4-3 5.500-5 5.500s-3-2-3-5.500z" fill="#7a1f1b"/><circle cx="35" cy="34" r="3.600" fill="#ebb88c"/><path d="M30 72c-3 14-3 28 0 40 1 5 8 5 9 0 2-12 2-26 0-38-1-6-7-8-9-2z" fill="#b3261f"/><path d="M31 110h8l1 10c1 5-8 6-9 1z" fill="#ebb88c"/>
+      </svg>
+    </div>
+    <button type="button" id="turn" data-t="face"></button>
+  </div>
+</section>
+
+<div id="bar">
+  <button type="button" id="say"><i aria-hidden="true"></i><span></span></button>
+  <button type="button" id="change" data-t="change"></button>
+  <p id="note" role="status"></p>
+</div>
+
+<main>
+  <section id="moves"><h2 data-t="movesT"></h2><p data-t="movesP"></p><ol></ol><p class="foot" id="movesFoot"></p></section>
+  <section id="ear"><h2 data-t="earT"></h2><p data-t="earP"></p><div id="spiral"></div></section>
+  <section id="brain"><h2 data-t="brainT"></h2><p id="brainP"></p><div id="reels"></div><p class="foot" data-t="brainFoot"></p></section>
+  <section id="who"><h2 data-t="whoT"></h2><p data-t="whoP"></p><div class="choices" role="radiogroup"></div>
+    <form id="own" hidden><p data-t="ownP"></p><div></div></form></section>
+  <section id="about"><h2 data-t="aboutT"></h2><div></div></section>
+</main>
+
+<dialog id="pick"><form method="dialog"><h2 data-t="pickT"></h2><div class="list"></div><label for="own-text" data-t="ownText"></label><input id="own-text" maxlength="70" autocomplete="off" autocapitalize="sentences" enterkeyhint="done"><div class="row"><button type="button" id="pickNo" data-t="cancel"></button><button value="use" class="main" data-t="use"></button></div></form></dialog>
+
+<noscript>This page needs JavaScript.</noscript>
+<script type="module" src="app.js"></script>
+</body>
+</html>
