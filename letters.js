@@ -63,7 +63,6 @@ export function hear(x) {
 const EN = {
   tch: 'tS', dge: 'dz', tion: 'S@n|S@n', sion: 'z@n|S@n', ture: 'tS@|tS@r', ough: 'V|Vf|', augh: 'V|Vf', igh: 'ai|V',
   ch: 'tS|k|S', sh: 'S', th: 'f|v|t|d', ph: 'f', gh: '|g|f', wh: 'w|h', ck: 'k', ng: 'N|Ng|nz', nk: 'Nk', qu: 'kw|k', ss: 's|S|z', ll: 'l', mm: 'm', nn: 'n', pp: 'p', bb: 'b', dd: 'd', ff: 'f', tt: 't|d', gg: 'g|dz', cc: 'k|ks', rr: 'r', zz: 'z|ts', sc: 'sk|s', mb: 'm|mb',
-  0: 'zVrV|V', 1: 'wVn', 2: 'tV', 3: 'frV', 4: 'fVr', 5: 'fVv', 6: 'sVks', 7: 'sVvVn', 8: 'Vt', 9: 'nVn', 10: 'tVn', 11: 'VlVvVn', 12: 'twVlv',
   b: 'b|', c: 'k|s|S', d: 'd|t|', f: 'f|v', g: 'g|dz|z|', h: 'h|', j: 'dz', k: 'k|', l: 'l|', m: 'm', n: 'n|N|', p: 'p|', q: 'k', r: 'r|', s: 's|z|S|', t: 't|d|tS|', v: 'v', w: 'w|', x: 'ks|gz|z', z: 'z|s', "'": '|', '-': '|',
 }
 const VI = {
@@ -73,10 +72,40 @@ const VI_END = { ng: 'N|m', nh: 'n|N', ch: 'k|t|_', c: 'k|p|_', t: 't|k|_', p: '
 const VI_VOWEL = { a: 'a|@', ă: 'a', â: '@', e: 'e|a', ê: 'e|@', i: 'i|j', o: 'o|u|w', ô: 'o|@', ơ: '@', u: 'u|w', ư: '@|i|u', y: 'i|j|e' }
 const plain = s => s.normalize('NFD').replace(/[\u0300\u0301\u0303\u0309\u0323]/g, '').normalize('NFC')   // takes the tone marks off, keeps â ơ đ …
 
+/** Digits stand for whole words, so they are written out the way people say them: "6h30" becomes "sáu giờ rưỡi", "7:15" becomes "seven fifteen". */
+const ONES = { vi: 'không một hai ba bốn năm sáu bảy tám chín'.split(' '), en: 'zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split(' ') }, TENS = '  twenty thirty forty fifty sixty seventy eighty ninety'.split(' ')
+const BIG = [[1e9, 'tỉ', 'billion'], [1e6, 'triệu', 'million'], [1e3, 'nghìn', 'thousand']], RANK = { one: 'first', two: 'second', three: 'third', five: 'fifth', eight: 'eighth', nine: 'ninth', twelve: 'twelfth' }
+function inVietnamese(n) {
+  const one = ONES.vi, a = Math.floor(n / 10), b = n % 10, c = n % 100
+  if (n < 10) return one[n]
+  if (n < 100) return (a === 1 ? 'mười' : one[a] + ' mươi') + (b ? ' ' + (b === 5 ? 'lăm' : b === 1 && a > 1 ? 'mốt' : one[b]) : '')
+  if (n < 1000) return one[Math.floor(n / 100)] + ' trăm' + (c ? (c < 10 ? ' lẻ ' : ' ') + inVietnamese(c) : '')
+  const [size, name] = BIG.find(([s]) => n >= s), rest = n % size; return inVietnamese(Math.floor(n / size)) + ' ' + name + (rest ? (rest < 100 ? ' không trăm' + (rest < 10 ? ' lẻ ' : ' ') : ' ') + inVietnamese(rest) : '')
+}
+function inEnglish(n) {
+  if (n < 20) return ONES.en[n]
+  if (n < 100) return TENS[Math.floor(n / 10)] + (n % 10 ? ' ' + ONES.en[n % 10] : '')
+  if (n < 1000) return ONES.en[Math.floor(n / 100)] + ' hundred' + (n % 100 ? ' and ' + inEnglish(n % 100) : '')
+  const [size, , name] = BIG.find(([s]) => n >= s), rest = n % size; return inEnglish(Math.floor(n / size)) + ' ' + name + (rest ? (rest < 100 ? ' and ' : ' ') + inEnglish(rest) : '')
+}
+export function inWords(text, lang) {
+  const vi = lang === 'vi', whole = vi ? inVietnamese : inEnglish, each = s => [...s].map(d => ONES[lang][d]).join(' '), say = s => s.length > 9 || s.length > 1 && s[0] === '0' ? each(s) : whole(+s)
+  let t = text.normalize('NFC').replace(/\d{1,3}(?:[.,]\d{3})+(?!\d)/g, s => s.replace(/[.,]/g, '')); 
+  const swap = (what, by) => { t = t.replace(what, (...m) => { const at = m.findIndex(x => typeof x === 'number'); return /\d/.test(t[m[at] - 1] || '') ? m[0] : by(...m.slice(1, at)) }) }      // never starts in the middle of a number
+  if (vi) {
+    swap(/(1)\/(2)(?!\d)/g, () => 'nửa'); swap(/(\d{1,2})\s*(?:h|g|giờ|:)\s*(\d{2})(?!\d)/giu, (h, m) => `${whole(+h)} giờ${+m ? ' ' + (m === '30' ? 'rưỡi' : whole(+m)) : ''}`)
+    swap(/(\d{1,2})\s*[hg](?![\p{L}\d])/giu, h => whole(+h) + ' giờ'); swap(/(\d{1,2})\/(\d{1,2})(?!\d)/g, (d, m) => `${whole(+d)} tháng ${whole(+m)}`)
+  } else {
+    swap(/(1)\/(2)(?!\d)/g, () => 'half'); swap(/(\d{1,2}):(\d{2})(?!\d)/g, (h, m) => `${whole(+h)} ${+m ? (m[0] === '0' ? 'oh ' : '') + whole(+m) : "o'clock"}`)
+    t = t.replace(/(\d+)(?:st|nd|rd|th)\b/gi, (_, n) => whole(+n).replace(/[a-z]+$/, w => RANK[w] || w.replace(/y$/, 'ie') + 'th'))
+  }
+  t = t.replace(/(\d)\s*k(?![\p{L}\d])/giu, `$1 ${vi ? 'nghìn' : 'thousand'}`).replace(/(\d)\s*%/g, `$1 ${vi ? 'phần trăm' : 'percent'}`).replace(/(\d+)[.,](\d+)/g, (_, a, b) => `${say(a)} ${vi ? 'phẩy' : 'point'} ${each(b)}`)
+  t = t.replace(/\d(?=\p{L})|\p{L}(?=\d)/gu, '$& ').replace(/\d+/g, say); return /^\d/.test(text) ? t[0].toUpperCase() + t.slice(1) : t
+}
+
 /** Split one word into letter groups, each with the sounds it may stand for. */
 function spellWord(word, lang) {
   const w = plain(word.toLowerCase()), real = [...word.normalize('NFC')], out = [], put = (n, say, vowel) => { out.push({ text: real.slice(out.at, out.at + n).join(''), say, vowel }); out.at += n }; out.at = 0
-  if (/^\d+$/.test(w)) { const t = lang === 'vi' ? VI : EN; if (w in t) put(w.length, t[w], true); else [...w].forEach(d => put(1, t[d], true)); delete out.at; return out }
   const c = [...w], vowel = lang === 'vi' ? ch => ch in VI_VOWEL : ch => 'aeiouy'.includes(ch)
   while (out.at < c.length) {
     const i = out.at, rest = c.slice(i).join('')

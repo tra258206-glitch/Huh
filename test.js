@@ -3,8 +3,8 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import { F, NORMAL, HEARING, NORMAL_LEVEL, RATE, sii, room, curve, atAge, analyse, reach, listen, cochlea, resample, mumble, coarseness, dice, place, pitchAt, pitch } from './ear.js'
-import { spell, hear, time } from './letters.js'
-import { TEXT, SAMPLES, SOURCES, guesses } from './words.js'
+import { spell, hear, time, inWords } from './letters.js'
+import { TEXT, SAMPLES, SOURCES, guesses, language } from './words.js'
 
 const near = (a, b, d, why) => assert.ok(Math.abs(a - b) <= d, `${why || ''} ${a} should be ${b} ± ${d}`), pow = d => 10 ** (d / 10), db = p => 10 * Math.log10(p)
 const read = f => fs.readFileSync(new URL(f, import.meta.url), 'utf8')
@@ -82,7 +82,19 @@ test('spelling: Vietnamese and English letter groups', () => {
 test('guessing: what got through must agree, what was lost is open', () => {
   const ask = (word, lang, share) => { const w = spell(word, lang)[0]; return guesses(w, w.units.map(share), lang, true) }, noConsonants = u => u.faint || u.say.includes('_') ? .05 : .9
   assert.deepEqual(ask('sister', 'en', () => 1).words, []); const s = ask('pills', 'en', noConsonants); assert.ok(s.words.includes('hill') && s.words.includes('still') && !s.words.includes('ball')); assert.equal(s.count, s.words.length + 1)
-  const c = ask('chưa', 'vi', noConsonants); assert.ok(c.words.includes('xưa') && c.words.includes('trưa') && !c.words.includes('chùa')); assert.ok(ask('bà', 'vi', () => .9).count < ask('bà', 'vi', () => .1).count); assert.equal(ask('xyzzyq', 'en', () => 0).count, 1)
+  const c = ask('chưa', 'vi', noConsonants); assert.ok(c.words.includes('xưa') && c.words.includes('trưa') && !c.words.includes('chùa')); assert.ok(ask('bà', 'vi', () => .9).count < ask('bà', 'vi', () => .1).count)
+  for (const [word, lang] of [['Hannah', 'en'], ['phở', 'vi']]) { assert.ok(ask(word, lang, () => .1).count > 50, 'names and rare words are compared by their sounds'); assert.equal(ask(word, lang, () => .9).words.includes(word.toLowerCase()), false) }
+  assert.equal(ask('Hannah', 'en', () => .9).count, 1); assert.equal(ask('wifi', 'vi', () => .1).count, 0, 'not a Vietnamese syllable, so nothing is counted'); assert.equal(ask('wifi', 'vi', () => .9).count, 1)
+})
+
+test('a typed sentence may be in the other language', () => {
+  for (const l of ['en', 'vi']) { for (const s of TEXT.en.sentences) assert.equal(language(s, l), 'en', s); for (const s of TEXT.vi.sentences) assert.equal(language(s, l), 'vi', s) }
+  assert.equal(language('Con về lúc 6h30, bà ăn phở nha!', 'en'), 'vi'); assert.equal(language('Mẹ ơi!', 'en'), 'vi'); assert.equal(language('To hơn đi con', 'en'), 'vi'); assert.equal(language('Ba oi, an com chua?', 'vi'), 'vi'); assert.equal(language('Nana, the café is closed today.', 'vi'), 'en'); for (const l of ['en', 'vi']) assert.equal(language('Hannah baked rolls', l), 'en')
+})
+
+test('numbers are written the way people say them', () => {
+  for (const [a, b] of [['Con về lúc 6h30', 'Con về lúc sáu giờ rưỡi'], ['Hết 500k rồi bà', 'Hết năm trăm nghìn rồi bà'], ['21 quả, 15 quả, 105 quả', 'Hai mươi mốt quả, mười lăm quả, một trăm lẻ năm quả'], ['uống 1/2 viên', 'uống nửa viên'], ['Ngày 30/12', 'Ngày ba mươi tháng mười hai'], ['1.250.000 đồng', 'Một triệu hai trăm năm mươi nghìn đồng']]) assert.equal(inWords(a, 'vi'), b)
+  for (const [a, b] of [['See you at 7:15', 'See you at seven fifteen'], ['the 3rd, the 21st, the 30th', 'the third, the twenty first, the thirtieth'], ['5pm', 'Five pm'], ['101 dogs', 'One hundred and one dogs'], ['No numbers here.', 'No numbers here.']]) assert.equal(inWords(a, 'en'), b)
 })
 
 test('both languages say the same things', () => {

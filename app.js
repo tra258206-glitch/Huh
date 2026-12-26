@@ -1,14 +1,14 @@
 // app.js: the page. Records a sentence, lets its letters sink to where they reach, and keeps the room and the numbers in step.
 
 import { RATE, NORMAL_LEVEL, HEARING, analyse, resample, reach, strength, listen, curve, place as deep, pitch, pitchAt } from './ear.js'
-import { spell, hear, time } from './letters.js'
-import { TEXT, SOURCES, SAMPLES, guesses } from './words.js'
+import { spell, hear, time, inWords } from './letters.js'
+import { TEXT, SOURCES, SAMPLES, guesses, language } from './words.js'
 
 const $ = s => document.querySelector(s), el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids.filter(k => k != null)); return e }
 const store = { get: k => { try { return localStorage.getItem('huh-' + k) } catch { return null } }, set: (k, v) => { try { localStorage.setItem('huh-' + k, v) } catch { /* private window */ } } }
 
 let lang = store.get('lang') || (navigator.language?.startsWith('vi') ? 'vi' : 'en'), T = TEXT[lang]
-let text = T.sentences[0], words = [], takes = {}, now = 'sample'          // takes: sample, normal, loud, clear → { x, a, words, … }
+let text = T.sentences[0], tongue = lang, words = [], takes = {}, now = 'sample'          // takes: sample, normal, loud, clear → { x, a, words, … }
 let scene = { far: 4, back: true, next: false, tv: true }, who = 'moderate', own = [35, 35, 40, 50, 60, 65]
 const OWN_HZ = [250, 500, 1000, 2000, 4000, 8000]
 const hearing = () => who === 'own' ? OWN_HZ.map((f, i) => [f, own[i]]) : HEARING[who]
@@ -30,7 +30,7 @@ const percent = s => Math.round(s * 100)
 
 let boxes = []
 function letters() {
-  const p = $('#sentence'), shown = takes[now]?.words || spell(text, lang); words = shown; boxes = []; p.textContent = ''; p.setAttribute('aria-label', text)
+  const p = $('#sentence'), shown = takes[now]?.words || spell(text, tongue); words = shown; boxes = []; p.textContent = ''; p.lang = tongue; p.setAttribute('aria-label', text)
   for (const w of shown) {
     const box = el('span', { className: 'word' }), put = (s, mark) => { const i = el('i', {}, s), u = el('span', { className: 'u' + (/[ạậặẹệịọộợụựỵ]/i.test(s) ? ' dot' : '') }, i); u.dataset.t = s; box.append(u); if (!mark) boxes.push(u) }
     if (w.before) put(w.before, true); w.units.forEach(u => put(u.text)); if (w.after) put(w.after, true); p.append(box, ' ')
@@ -166,13 +166,13 @@ function ear() {
 
 function brain() {
   const take = takes[now], units = take.words.flatMap(w => w.units), faint = result.got.filter((_, k) => units[k].faint), hush = faint.length > 0 && faint.reduce((s, g) => s + g, 0) / faint.length < .2
-  let i = 0, all = 1; const box = $('#reels'); box.textContent = ''
+  let i = 0, all = 1, odd = false; const box = $('#reels'); box.textContent = ''
   for (const w of take.words) {
     const got = w.units.map(() => result.got[i++]); if (!w.units.length) continue
-    const g = guesses(w, got, lang, hush); all *= g.count
+    const g = guesses(w, got, tongue, hush); all *= g.count || 1; odd ||= !g.count
     box.append(el('div', { className: 'reel' }, el('b', {}, w.word), ...g.words.slice(0, 5).map(x => el('span', {}, x)), el('small', {}, T.ways(g.count))))
   }
-  const big = all >= 1e9 ? T.billion : all >= 1e6 ? T.million((all / 1e6).toLocaleString('en', { maximumSignificantDigits: 2, useGrouping: false })) : (all < 1e4 ? all : +all.toPrecision(2)).toLocaleString(lang === 'vi' ? 'vi-VN' : 'en'); $('#brainP').innerHTML = T.brainP(big, all === 1)
+  const big = all >= 1e9 ? T.billion : all >= 1e6 ? T.million((all / 1e6).toLocaleString('en', { maximumSignificantDigits: 2, useGrouping: false })) : (all < 1e4 ? all : +all.toPrecision(2)).toLocaleString(lang === 'vi' ? 'vi-VN' : 'en'); $('#brainP').innerHTML = odd && all === 1 ? T.noCount : T.brainP(odd ? T.atLeast(big) : big, all === 1)
 }
 
 // ───────────────────────────────────────────────────────── sound
@@ -206,7 +206,7 @@ function prepare(raw, sr) {
   let x = resample(raw, sr), a = analyse(x); const top = Math.max(...a.loud), quiet = [...a.loud].sort((p, q) => p - q)[Math.floor(a.n * .1)], on = [...a.loud].map((p, i) => p > Math.max(top * 4e-4, quiet * 4) ? i : -1).filter(i => i >= 0)
   if (on.length < 12 || top < 1e-7 || top / (quiet + 1e-12) < 30) return { why: 'quiet' }
   x = x.slice(Math.max(0, on[0] - 14) * RATE / 100, Math.min(a.n, on[on.length - 1] + 22) * RATE / 100); a = analyse(x)
-  const w = spell(text, lang), heard = hear(x), fit = time(w, heard), said = w.flatMap(q => q.units).filter(u => !u.silent)
+  const w = spell(text, tongue), heard = hear(x), fit = time(w, heard), said = w.flatMap(q => q.units).filter(u => !u.silent)
   return { x, a, words: w, id: ++count, match: fit.score > -1.5, length: said.length ? said[said.length - 1].to - said[0].from : x.length / RATE }
 }
 let live = null
@@ -248,7 +248,7 @@ async function sample() {
     takes = { sample: take }; now = 'sample'; return true
   } catch { voices[code] = null; return false }
 }
-async function use(sentence) { halt(); text = sentence; takes = {}; result = null; letters(); boxes.forEach(b => raise(b, 1)); $('#verdict').textContent = T.read; document.body.classList.add('empty'); if (await sample()) { document.body.classList.remove('empty'); letters(); show() } }
+async function use(sentence) { halt(); scrollTo(0, 0); text = sentence; tongue = T.sentences.includes(text) ? lang : language(text, lang); takes = {}; result = null; letters(); boxes.forEach(b => raise(b, 1)); $('#verdict').textContent = T.read; document.body.classList.add('empty'); if (await sample()) { document.body.classList.remove('empty'); letters(); show() } }
 
 function choices() {
   const box = $('.choices'); box.textContent = ''
@@ -263,11 +263,17 @@ function dress() {
   const day = new Date(); $('#calendar b').textContent = day.getDate(); $('#calendar span').textContent = lang === 'vi' ? 'Tháng ' + (day.getMonth() + 1) : day.toLocaleDateString('en', { month: 'short' })
 }
 document.querySelectorAll('[data-lang]').forEach(b => { b.onclick = () => { if (b.dataset.lang === lang) return; lang = b.dataset.lang; store.set('lang', lang); dress(); use(T.sentences[0]) } })
+/** The sentences you type stay on this device, the newest first. */
+const mine = list => { if (list) store.set('mine', JSON.stringify(list.slice(0, 60))); else try { return JSON.parse(store.get('mine')) || [] } catch { return [] } }
 $('#change').onclick = () => {
-  const d = $('#pick'), list = d.querySelector('.list'), input = $('#own-text'); list.textContent = ''; input.value = T.sentences.includes(text) ? '' : text
-  for (const s of T.sentences) list.append(el('button', { type: 'button', onclick: () => { d.close('picked'); use(s) } }, s)); d.returnValue = ''; d.showModal()
-  $('#pickNo').onclick = () => d.close('')
-  d.onclose = () => { const s = input.value.replace(/\s+/g, ' ').trim(); if (d.returnValue === 'use' && /\p{L}/u.test(s)) use(s) }
+  const d = $('#pick'), list = d.querySelector('.list'), input = $('#own-text'), row = (s, more) => el('div', {}, el('button', { type: 'button', onclick: () => { d.close('picked'); use(s) } }, s), more)
+  const fill = () => {
+    const own = mine(); list.textContent = ''
+    if (own.length) list.append(el('h3', {}, T.mineT), ...own.map(s => { const x = el('button', { type: 'button', className: 'del', onclick: () => { mine(mine().filter(q => q !== s)); fill() } }, '×'); x.setAttribute('aria-label', `${T.del}: ${s}`); return row(s, x) }))
+    list.append(el('h3', {}, T.readyT), ...T.sentences.map(s => row(s)))
+  }
+  fill(); input.value = ''; d.returnValue = ''; d.showModal(); d.scrollTop = 0; $('#pickNo').onclick = () => d.close('')
+  d.onclose = () => { const typed = input.value.replace(/\s+/g, ' ').trim(), s = inWords(typed, language(typed, lang)); if (d.returnValue !== 'use' || !/\p{L}/u.test(s)) return; if (!T.sentences.includes(s)) mine([s, ...mine().filter(q => q !== s)]); use(s) }
 }
 let timer; addEventListener('resize', () => { clearTimeout(timer); timer = setTimeout(() => { fit(); if (result) show() }, 120) })
 new ResizeObserver(([r]) => $('#room').style.setProperty('--h', r.contentRect.height / 100 + 'px')).observe($('#room'))   // one hundredth of the height of the room

@@ -16,7 +16,7 @@ Many apps test or train the person who can't hear well. This one trains the pers
 
 1. **See and hear what gets through.** Every letter stands on a green line, the limit of her hearing. What is lost sinks below it. Press *She hears* and the letters come up one by one, at the moment you say them, only as far as they reach.
 2. **Change the room.** Drag yourself closer or into the next room, turn around, switch the television off. The letters rise or sink while you move, and Grandma answers.
-3. **Use your own voice.** Say it normally, then louder, then slowly and clearly, and compare. The page tells you whether your S, T, K, F and H got louder too, or only your vowels.
+3. **Use your own sentence and your own voice.** Type any sentence you like; it stays in your list, on your device. Then say it normally, then louder, then slowly and clearly, and compare. The page tells you whether your S, T, K, F and H got louder too, or only your vowels.
 4. **Look into her ear and her brain.** A spiral shows where in the inner ear each letter is caught and how much hearing is lost there. Below it, every word lists the other words that would have sounded the same to her.
 5. **Save a picture for the family chat**, with your sentence from across the room and from right beside her.
 
@@ -53,23 +53,23 @@ flowchart LR
 
 ## What the model says
 
-The page judged its 16 sentences, 8 in each language. The speaker stands 4 metres away with her back turned, and the TV is on. How much of a sentence gets through, on average:
+We let the model judge 100 everyday sentences, 50 in each language, each read by four synthetic voices. That makes 400 recordings. The speaker stands 4 metres away with her back turned, and the TV is on. How much of a sentence gets through, on average:
 
 | What changes | Typical loss at 80 | Moderate loss | Severe loss |
 | --- | --- | --- | --- |
-| Nothing | 31% | 19% | 3% |
-| Only turning around | 31% | 19% | 3% |
-| Only the TV off | 55% | 30% | 3% |
-| Only walking over to her | 49% | 34% | 9% |
-| Only a raised voice | 52% | 33% | 8% |
-| Shouting from there | 73% | 65% | 38% |
-| Beside her, facing her, TV off | **92%** | **61%** | **17%** |
-| The same with a raised voice | **95%** | **79%** | **33%** |
+| Nothing | 30% | 18% | 2% |
+| Only turning around | 31% | 19% | 2% |
+| Only the TV off | 57% | 30% | 2% |
+| Only walking over to her | 50% | 34% | 8% |
+| Only a raised voice | 52% | 33% | 7% |
+| Shouting from there | 72% | 66% | 36% |
+| Beside her, facing her, TV off | **94%** | **63%** | **16%** |
+| The same with a raised voice | **96%** | **82%** | **32%** |
 
-- **Coming closer can replace shouting.** With a moderate loss, a normal voice right beside her does nearly as much as a shout through the room, and a slightly raised one does more.
-- **The best quiet step depends on her ears.** With the typical loss at 80 it is switching the TV off, with a moderate loss it is walking over.
+- **Coming closer can replace shouting.** With a moderate loss, a normal voice right beside her does nearly as much as a shout through the room. A slightly raised one does more, in 394 of the 400 recordings.
+- **The best quiet step depends on her ears.** With the typical loss at 80 it is switching the TV off (in 400 of 400), with a moderate loss it is walking over (in 399 of 400).
 - **With a severe loss, none of this is enough.** A better way of speaking can't replace hearing aids.
-- **From across the room, words turn into a lottery.** With a moderate loss, a typical word could be any of about 39 words. Right beside her, 52% of the words fit only one.
+- **From across the room, words turn into a lottery.** With a moderate loss, a typical word could be any of about 44 words. Right beside her, 59% of the words fit only one.
 
 This is a model with synthetic voices, not an experiment with patients. Louder voices use the average spectra of ANSI S3.5, in which every sound grows alike. `test.js` checks the first and the third point again with the standard voices of ANSI S3.5. Turning around also lets her see your lips, which the model can't count.
 
@@ -83,7 +83,7 @@ This is a model with synthetic voices, not an experiment with patients. Louder v
 | Are the letters found at the right time? | On 160 recordings of 16 real speakers with sounds marked by hand (TIMIT sample), the right letter was showing in the middle of 88.5% of 4,815 sounds. Word edges were off by 20 ms in the middle case. |
 | Also in Vietnamese? | With 66 synthetic voices that were not used for training: 83.8% of 2,605 sounds. |
 
-`node --test test.js` runs 14 checks in two seconds.
+`node --test test.js` runs 16 checks in two seconds.
 
 ## Limits
 
@@ -114,4 +114,4 @@ How the network was made is described at the top of `train.py`.
 
 Made for NeuroQuest, December 2026. Claude, an AI assistant by Anthropic, suggested several ideas, of which I chose this one, and made the code, the drawings, the texts and the tests.
 
-Voices: [Piper](https://github.com/rhasspy/piper) with [LibriTTS-R](https://www.openslr.org/141/) and [VAIS-1000](https://ieee-dataport.org/documents/vais-1000-vietnamese-speech-synthesis-corpus) (both CC BY 4.0), and espeak-ng for a part of the training. Word lists: [wordfreq](https://github.com/rspeer/wordfreq) (CC BY-SA 4.0) and the [CMU Pronouncing Dictionary](http://www.speech.cs.cmu.edu/cgi-bin/cmudict). Values of the speech index: the R package [SII](https://github.com/cran/SII). Fonts: [Phudu](https://github.com/duongtrtype/DTPhudu) by Dương Trần, made after hand-painted Vietnamese shop signs, and [Lexend](https://www.lexend.com), both SIL Open Font License. The TIMIT sample and the Cambridge simulator were only used for measuring and are not part of this repository. Code: [MIT](LICENSE).
+Voices: [Piper](https://github.com/rhasspy/piper) with [LibriTTS-R](https://www.openslr.org/141/) and [VAIS-1000](https://ieee-dataport.org/documents/vais-1000-vietnamese-speech-synthesis-corpus) (both CC BY 4.0), and espeak-ng for a part of the training. Word lists: [wordfreq](https://github.com/rspeer/wordfreq) (CC BY-SA 4.0) and the [CMU Pronouncing Dictionary](http://www.speech.cs.cmu.edu/cgi-bin/cmudict). Values of the speech index: the R package [SII](https://github.com/cran/SII). Fonts: [Phudu](https://github.com/duongtrtype/DTPhudu) by Dương Trần, made after hand-painted Vietnamese shop signs, and [Lexend](https://www.lexend.com), both SIL Open Font License. The TIMIT sample, the voices trained on VIVOS and the Cambridge simulator were only used for measuring and are not part of this repository. Code: [MIT](LICENSE).

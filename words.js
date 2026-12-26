@@ -15,10 +15,10 @@ export const TEXT = {
     lips: 'She can also see your lips then. The app cannot measure how much that helps.',
     copy: 'Copy my results', copied: 'Copied', card: 'Picture for the family', file: 'talking-to-grandma', cardT: 'Talking to Grandma', cardFar: 'Across the room, back turned, TV on', cardNear: 'Beside her, face to face, TV off', cardRules: ['Go to her first.', 'Turn the TV off.', 'Slow, clear, a little louder. No shouting.'],
     earT: 'Where the letters get lost', earP: 'Her inner ear holds a spiral that sorts sounds: high notes at the entrance, low notes in the middle. Each letter stands where its sound is caught best. Red ones get through, pale ones are lost. The greyer the hair cells, the more hearing is lost at that note.', high: 'high notes', low: 'low notes',
-    brainT: 'Her brain has to guess the rest', brainP: (n, one) => one ? 'Enough got through: only one sentence fits what she heard.' : `Going only by the sounds that got through, it could be any of <b>${n}</b> sentences.`, brainFoot: 'The brain picks the one that makes sense, usually without her noticing. That takes effort, and effort spent on guessing is missing for understanding and remembering. It is why long talks tire her out.', ways: n => n === 1 ? 'clear' : `${n} words fit`, million: n => `${n} million`, billion: 'more than a billion',
+    brainT: 'Her brain has to guess the rest', brainP: (n, one) => one ? 'Enough got through: only one sentence fits what she heard.' : `Going only by the sounds that got through, it could be any of <b>${n}</b> sentences.`, brainFoot: 'The brain picks the one that makes sense, usually without her noticing. That takes effort, and effort spent on guessing is missing for understanding and remembering. It is why long talks tire her out.', ways: n => n === 1 ? 'clear' : n ? `${n} words fit` : 'not in my list', atLeast: n => `at least ${n}`, noCount: 'These words are not in the word list of the app, so there is nothing to count here.', million: n => `${n} million`, billion: 'more than a billion',
     whoT: 'How well does she hear?', whoP: 'Think of the two of you one metre apart in a quiet room, without hearing aids.',
     who: { age80: ['She follows a normal voice', 'Slight loss, typical at the age of 80'], moderate: ['You have to raise your voice', 'Moderate loss'], severe: ['You have to shout near her ear', 'Severe loss'], own: ['I have the numbers from her hearing test', 'Type them in below'] }, ownP: 'Hearing loss of her better ear in dB, for each frequency in Hz.',
-    pickT: 'Which sentence do you keep repeating?', ownText: 'Or type your own', use: 'Use this one', cancel: 'Cancel',
+    pickT: 'Which sentence do you keep repeating?', ownText: 'Any sentence, English or Vietnamese', use: 'Use it', cancel: 'Cancel', mineT: 'Your sentences', readyT: 'With a sample voice', del: 'Delete',
     err: { mic: 'The microphone is blocked. Allow it in the settings of this page and try again.', none: 'This browser has no microphone. Open the page in Safari or Chrome.', quiet: 'I could not make out a voice. Hold the phone closer or find a quieter place, then try again.', clip: 'That was too loud for the microphone. Hold the phone further away and say it again.', other: 'What you said does not seem to match the sentence on the wall. Say it again, or change the sentence.' },
     aboutT: 'How it works', sourcesT: 'Where the numbers come from',
     about: [
@@ -26,9 +26,9 @@ export const TEXT = {
       ['When she answers', 'She says “Ah, I heard you!” when the speech intelligibility index, a standard from acoustics, reaches 0.45. With that mark the app agrees with the World Health Organization: with a slight loss people can follow a normal voice at one metre, with a moderate loss they need a raised voice, with a severe loss a shout next to the ear.'],
       ['Why some letters go first', 'With age, hair cells in the inner ear die, and hearing for high notes usually goes first. S, F, T, K and H are made of high, faint sounds. Vowels are low and strong. So she hears that you are talking, but not what you say.'],
       ['What the sound shows', '“She hears” is played 15 dB louder than in real life at most, because a phone speaker would swallow it. Headphones are best. The simulation makes faint sounds vanish, keeps loud ones loud, and blurs similar sounds, as damaged hair cells do.'],
-      ['What we found', 'We tried every step on the 16 sentences of this page, for a moderate loss and a speaker who stands four metres away, back turned, TV on. If she shouts from there, 65% gets through. In a normal voice right beside Grandma, facing her, TV off, it is 61%, and in a slightly raised voice 79%. So coming closer can replace shouting. With a severe loss, none of this is enough.'],
+      ['What we found', 'We tried every step on 100 everyday sentences, each read by four computer voices, for a moderate loss and a speaker who stands four metres away, back turned, TV on. If she shouts from there, 66% gets through. In a normal voice right beside Grandma, facing her, TV off, it is 63%, and in a slightly raised voice 82%. So coming closer can replace shouting. With a severe loss, none of this is enough.'],
       ['What it cannot tell you', 'This is not a hearing test, and every ear is different. The number says how much sound arrives, not how much she understands: she also uses your face, your lips and what she knows about you. If she often asks again, a doctor or audiologist can check her ears. Hearing aids can do more than any trick here.'],
-      ['Your voice stays here', 'Nothing you say is sent or stored. It is gone when you close the page.'],
+      ['Your voice stays here', 'Nothing you say is sent or stored. It is gone when you close the page. Only the sentences you type stay in the list, on this device, until you delete them.'],
     ],
     sentences: ['Grandma, your sister is coming at six.', 'Did you take your pills this morning?', 'Dinner is ready in fifteen minutes.', 'Your glasses are on the kitchen table.', 'There is someone at the front door.', 'The doctor said Thursday, not Tuesday.', 'Shall I close the window for you?', 'I am off to school, see you at five.'],
   },
@@ -46,10 +46,10 @@ export const TEXT = {
     lips: 'Lúc đó bà còn nhìn được môi bạn nữa, phần này app không đo được.',
     copy: 'Chép kết quả của mình', copied: 'Đã chép', card: 'Lưu hình cho cả nhà', file: 'noi-cho-ba-nghe', cardT: 'Nói cho bà nghe', cardFar: 'Đứng xa, quay lưng, tivi bật', cardNear: 'Ngồi cạnh, nhìn bà, tắt tivi', cardRules: ['Lại gần bà rồi hãy nói.', 'Tắt tivi.', 'Nói chậm, rõ, to hơn một chút. Đừng hét.'],
     earT: 'Chữ bị mất ở đâu?', earP: 'Trong tai bà có một ống xoắn như vỏ ốc để phân loại âm thanh: âm cao ở cửa vào, âm trầm ở trong cùng. Mỗi chữ đứng ở chỗ bắt được âm của nó rõ nhất: chữ đỏ thì bà nghe được, chữ nhạt thì mất. Tế bào lông càng xám thì ở cao độ đó bà nghe càng kém.', high: 'âm cao', low: 'âm trầm',
-    brainT: 'Phần thiếu thì não bà phải đoán', brainP: (n, one) => one ? 'Âm tới tai đủ rồi: chỉ còn đúng một câu khớp với những gì bà nghe được.' : `Nếu chỉ dựa vào những âm lọt tới tai, câu này có thể là <b>${n}</b> câu khác nhau.`, brainFoot: 'Não sẽ chọn câu hợp lý nhất, thường là bà không hề hay biết. Nhưng đoán thì tốn sức, và sức dùng để đoán thì không còn để hiểu và để nhớ. Vì vậy nói chuyện lâu làm bà mệt.', ways: n => n === 1 ? 'nghe rõ' : `${n} từ khớp`, million: n => `${n} triệu`.replace('.', ','), billion: 'hơn một tỉ',
+    brainT: 'Phần thiếu thì não bà phải đoán', brainP: (n, one) => one ? 'Âm tới tai đủ rồi: chỉ còn đúng một câu khớp với những gì bà nghe được.' : `Nếu chỉ dựa vào những âm lọt tới tai, câu này có thể là <b>${n}</b> câu khác nhau.`, brainFoot: 'Não sẽ chọn câu hợp lý nhất, thường là bà không hề hay biết. Nhưng đoán thì tốn sức, và sức dùng để đoán thì không còn để hiểu và để nhớ. Vì vậy nói chuyện lâu làm bà mệt.', ways: n => n === 1 ? 'nghe rõ' : n ? `${n} từ khớp` : 'từ lạ', atLeast: n => `ít nhất ${n}`, noCount: 'Mấy từ này không có trong danh sách từ của app, nên ở đây chưa đếm được.', million: n => `${n} triệu`.replace('.', ','), billion: 'hơn một tỉ',
     whoT: 'Tai bà nghe tới đâu?', whoP: 'Thử nhớ lại lúc hai bà cháu ngồi cách nhau 1 mét, phòng yên tĩnh, bà không đeo máy trợ thính.',
     who: { age80: ['Nói bình thường là bà nghe được', 'Nghe kém nhẹ, hay gặp ở tuổi 80'], moderate: ['Phải nói to hơn bình thường', 'Nghe kém vừa'], severe: ['Phải nói thật to sát tai bà', 'Nghe kém nặng'], own: ['Mình có kết quả đo thính lực của bà', 'Nhập số ở dưới'] }, ownP: 'Mức nghe kém (dB) của bên tai tốt hơn, ở từng tần số (Hz).',
-    pickT: 'Câu nào bạn hay phải nhắc lại?', ownText: 'Hoặc gõ câu của bạn', use: 'Dùng câu này', cancel: 'Thôi',
+    pickT: 'Câu nào bạn hay phải nhắc lại?', ownText: 'Gõ câu bất kỳ, tiếng Việt hoặc Anh', use: 'Dùng câu này', cancel: 'Thôi', mineT: 'Câu của bạn', readyT: 'Có sẵn giọng mẫu', del: 'Xóa',
     err: { mic: 'Micro đang bị chặn. Bạn cho phép trang này dùng micro trong phần cài đặt rồi thử lại nhé.', none: 'Trình duyệt này không dùng được micro. Bạn mở trang bằng Safari hoặc Chrome nhé.', quiet: 'Mình chưa nghe rõ tiếng nói. Bạn để máy gần hơn hoặc ra chỗ yên tĩnh hơn rồi thử lại nhé.', clip: 'To quá nên tiếng bị vỡ. Bạn để máy xa hơn rồi nói lại nhé.', other: 'Câu bạn nói nghe không giống câu trên tường. Bạn nói lại, hoặc đổi câu khác nhé.' },
     aboutT: 'App tính thế nào?', sourcesT: 'Số liệu lấy từ đâu',
     about: [
@@ -57,9 +57,9 @@ export const TEXT = {
       ['Khi nào bà nghe được', 'Bà nói “À, bà nghe rồi!” khi chỉ số nghe hiểu lời nói (SII, một chuẩn trong ngành âm học) đạt 0,45. Với mốc này, app khớp với mô tả của Tổ chức Y tế Thế giới: nghe kém nhẹ thì theo được giọng bình thường ở cách 1 mét, nghe kém vừa thì phải nói to hơn, nghe kém nặng thì phải nói thật to sát tai.'],
       ['Vì sao có chữ mất trước', 'Khi già đi, các tế bào lông trong tai chết dần, và thường khả năng nghe âm cao mất trước. S, X, T, TH, KH, PH, H là những âm cao và khẽ. Nguyên âm và thanh điệu thì trầm và mạnh. Vì vậy bà biết là bạn đang nói, nhưng không rõ bạn nói gì.'],
       ['Tiếng bà nghe thấy', 'Phần “Bà nghe thấy” được mở to hơn thực tế nhiều nhất 15 dB, vì loa điện thoại sẽ nuốt mất tiếng nhỏ. Đeo tai nghe là rõ nhất. Bản mô phỏng làm âm nhỏ biến mất, giữ âm to vẫn to và làm nhòe những âm gần giống nhau, giống như tế bào lông bị hỏng.'],
-      ['Thử hết các cách thì sao', 'Cho app tính cả 16 câu có sẵn, với tai nghe kém vừa, lúc đầu đứng cách 4 mét, quay lưng, tivi bật. Đứng đó mà hét thì 65% câu tới được tai bà. Lại ngồi sát bên, nhìn bà, tắt tivi thì giọng bình thường đã được 61%, nói to hơn một chút là 79%. Vậy là lại gần thay được cho hét. Còn nếu bà nghe kém nặng thì làm hết mấy cách này vẫn chưa đủ.'],
+      ['Thử hết các cách thì sao', 'Cho app tính thử 100 câu thường ngày, mỗi câu bốn giọng máy đọc, với tai nghe kém vừa, lúc đầu đứng cách 4 mét, quay lưng, tivi bật. Đứng đó mà hét thì 66% câu tới được tai bà. Lại ngồi sát bên, nhìn bà, tắt tivi thì giọng bình thường đã được 63%, nói to hơn một chút là 82%. Vậy là lại gần thay được cho hét. Còn nếu bà nghe kém nặng thì làm hết mấy cách này vẫn chưa đủ.'],
       ['Điều app không biết', 'Đây không phải bài đo thính lực, và tai mỗi người mỗi khác. Con số cho biết bao nhiêu âm thanh tới tai, chứ không phải bà hiểu bao nhiêu: bà còn nhìn mặt, nhìn môi và hiểu tính bạn nữa. Nếu bà hay hỏi lại, nên đưa bà đi khám tai. Máy trợ thính có thể giúp nhiều hơn mọi mẹo ở đây.'],
-      ['Giọng bạn ở lại trong máy', 'Không có gì bạn nói bị gửi đi hay lưu lại. Đóng trang là mất.'],
+      ['Giọng bạn ở lại trong máy', 'Không có gì bạn nói bị gửi đi hay lưu lại. Đóng trang là mất. Chỉ những câu bạn gõ được giữ trong danh sách, ngay trên máy này, tới khi bạn xóa.'],
     ],
     sentences: ['Bà ơi, bà uống thuốc chưa?', 'Tối nay cả nhà ăn cơm lúc sáu giờ.', 'Cháu đi học đây, chiều cháu về.', 'Kính của bà ở trên bàn kìa.', 'Thứ sáu mẹ chở bà đi khám mắt.', 'Bà có muốn đắp thêm chăn không?', 'Có ai bấm chuông ngoài cửa kìa bà.', 'Chiều nay cháu sang chơi với bà nhé.'],
   },
@@ -96,11 +96,16 @@ let en = null, vi = null
 
 /** English: compare the sounds of the word, one letter per sound. */
 function guessEn(w, got, hush) {
-  en ||= EN.split(' ').map(p => p.split(':')); const word = w.word.toLowerCase().replace('’', "'"), own = en.find(p => p[0] === word)?.[1]; if (!own) return null
+  en ||= EN.split(' ').map(p => p.split(':')); const word = w.word.toLowerCase().replace('’', "'"), own = en.find(p => p[0] === word)?.[1], close = part => new RegExp('^' + (hush ? `[${QUIET}]?` : '') + part + (hush ? `[${QUIET}]{0,2}` : '') + '$')
+  if (!own) {                                                                     // not in the list, a name perhaps: its spelling stands in for its sounds
+    if (got.every(g => g >= HEARD)) return [word]
+    const any = `[${VOWEL}]{1,2}`, near = c => c === 'V' ? any : `[${KIND.find(k => k.includes(c)) || c}]`, say = (u, f) => '(' + u.say.split('|').map(a => [...a].map(f).join('')).join('|') + ')'
+    const fits = close(w.units.map((u, i) => got[i] >= HEARD ? say(u, c => c === 'V' ? any : c) : got[i] >= LOST ? say(u, near) : u.vowel ? any : u.faint ? `[${QUIET}]{0,2}` : `[${LOUD}]?`).join('')); return [word, ...en.filter(p => fits.test(p[1])).map(p => p[0])]
+  }
   const unit = w.units.map(u => '(' + u.say.split('|').map(a => a.replace(/V/g, `[${VOWEL}]`)).join('|') + ')').join(''), m = own.match(new RegExp('^' + unit + '$')), share = []
   if (m) m.slice(1).forEach((s, i) => [...s].forEach(() => share.push(got[i]))); else [...own].forEach((_, i) => share.push(got[Math.floor(i / own.length * got.length)]))
   const part = [...own].map((c, i) => share[i] >= HEARD ? c : share[i] >= LOST ? `[${KIND.find(k => k.includes(c))}]` : VOWEL.includes(c) ? `[${VOWEL}]{1,2}` : QUIET.includes(c) ? `[${QUIET}]{0,2}` : `[${LOUD}]?`)
-  const fits = new RegExp('^' + (hush ? `[${QUIET}]?` : '') + part.join('') + (hush ? `[${QUIET}]{0,2}` : '') + '$'); return en.filter(p => p[0] === word || fits.test(p[1])).map(p => p[0])
+  const fits = close(part.join('')); return en.filter(p => p[0] === word || fits.test(p[1])).map(p => p[0])
 }
 
 /** Vietnamese: compare first consonant, vowel, last consonant and tone. */
@@ -109,17 +114,24 @@ function parts(s) {
   const d = s.normalize('NFD'), tone = (d.match(TONES) || [''])[0], p = d.replace(TONES, '').normalize('NFC'), m = p.match(/^(ngh|ng|nh|th|tr|ch|kh|ph|gh|gi(?=[aăâeêioôơuưy])|q(?=u)|[bcdđghklmnprstvx])?([aăâeêioôơuưy]*)(.*)$/)
   return { start: SAME[m[1]] || m[1] || '', vowel: m[2].replace(/y/g, 'i'), end: m[3], tone }
 }
+const syllable = p => p.vowel && /^(c|ch|m|n|ng|nh|p|t)?$/.test(p.end)             // "wifi" and "rolls" are not Vietnamese syllables
 function guessVi(w, got, hush) {
-  vi ||= VI.split(' ').map(s => [s, parts(s)]); const word = w.word.toLowerCase(), own = parts(word), first = w.units.findIndex(u => u.vowel); if (first < 0 || !vi.some(p => p[0] === word)) return null
+  vi ||= VI.split(' ').map(s => [s, parts(s)]); const word = w.word.toLowerCase().normalize('NFC'), own = parts(word), first = w.units.findIndex(u => u.vowel); if (first < 0 || !syllable(own)) return null
   const vowels = got.filter((_, i) => w.units[i].vowel), v = vowels.reduce((s, g) => s + g, 0) / vowels.length, s = first ? got[0] : hush ? 0 : 1, faint = k => k === '' || START[0].includes(k) || START[1].includes(k), group = k => START.find(g => g.includes(k)) || [k], open = x => OPEN.findIndex(o => o.includes(x[0])), stop = e => /^(c|ch|p|t)$/.test(e)
-  return vi.filter(([x, p]) => x === word || (s >= HEARD ? p.start === own.start : s >= LOST ? group(own.start).includes(p.start) : faint(own.start) ? faint(p.start) : p.start === '' || !faint(p.start))
+  return [word, ...vi.filter(([x, p]) => x !== word && (s >= HEARD ? p.start === own.start : s >= LOST ? group(own.start).includes(p.start) : faint(own.start) ? faint(p.start) : p.start === '' || !faint(p.start))
     && (v >= HEARD ? p.vowel === own.vowel : v >= LOST ? open(p.vowel) === open(own.vowel) && p.vowel.length === own.vowel.length : true)
-    && (own.end ? got[got.length - 1] >= HEARD ? p.end === own.end : !!p.end && stop(p.end) === stop(own.end) : !p.end || (hush && v < LOST)) && (v < LOST || p.tone === own.tone)).map(p => p[0])
+    && (own.end ? got[got.length - 1] >= HEARD ? p.end === own.end : !!p.end && stop(p.end) === stop(own.end) : !p.end || (hush && v < LOST)) && (v < LOST || p.tone === own.tone)).map(p => p[0])]
 }
-/** All words that fit what she heard of `w`, most frequent first. hush: are faint consonants lost in general? */
+/** Is a typed sentence English or Vietnamese? The page may be set to the other language. */
+export function language(text, page) {
+  en ||= EN.split(' ').map(p => p.split(':')); const words = text.toLowerCase().replace(/’/g, "'").match(/[\p{L}']+/gu) || [], share = f => words.filter(f).length / (words.length || 1)
+  if (share(w => en.some(p => p[0] === w)) >= .6) return 'en'
+  return /[\u0300-\u036fđ]/.test(text.toLowerCase().normalize('NFD')) ? 'vi' : page === 'vi' && share(w => !syllable(parts(w))) >= .25 ? 'en' : page
+}
+/** All words that fit what she heard of `w`, most frequent first. hush: are faint consonants lost in general? count 0: nothing to compare it with. */
 export function guesses(w, got, lang, hush) {
-  const all = (lang === 'vi' ? guessVi : guessEn)(w, got, hush), word = w.word.toLowerCase()
-  return all ? { count: all.length, words: all.filter(x => x !== word).map(x => lang === 'en' ? x.replace(/^i(?=$|')/, 'I') : x) } : { count: 1, words: [] }
+  const all = (lang === 'vi' ? guessVi : guessEn)(w, got, hush), word = w.word.toLowerCase().normalize('NFC')
+  return all ? { count: all.length, words: all.filter(x => x !== word).map(x => lang === 'en' ? x.replace(/^i(?=$|')/, 'I') : x) } : { count: got.every(g => g >= HEARD) ? 1 : 0, words: [] }
 }
 
 // Where each sentence sits in sample-en.mp3 and sample-vi.mp3, in seconds.
