@@ -2,7 +2,7 @@
 
 **Say a sentence and hear what is left of it in a hard-of-hearing ear. Then find out what helps Grandma most: coming closer, turning the TV off, speaking louder, or speaking clearly.**
 
-[**Try it**](https://tra258206-glitch.github.io/huh/) (phone or computer, English and Vietnamese, nothing to install). A sample voice is ready, so you don't need a microphone to look around.
+[**Try it**](https://tra258206-glitch.github.io/Huh/) (phone or computer, English and Vietnamese, nothing to install). A sample voice is ready, so you don't need a microphone to look around.
 
 ![A living room with a mint green wall. On the wall stands the sentence "Grandma, your sister is coming at six" in big red letters. Most letters have sunk below a green line, and only 18% of the sentence reaches her. Grandma sits in her chair with a hand behind her ear and asks: Huh? The speaker stands four metres away with her back turned, and the television is on.](screenshot.jpg)
 
@@ -106,7 +106,7 @@ How the network was made is described at the top of `train.py`.
 | `letters.js`, `weights.js` | when each letter is spoken |
 | `words.js` | all texts, and the words that would sound the same |
 | `mic.js` | hands the raw microphone signal to the page |
-| `sample-en.mp3`, `sample-vi.mp3` | synthetic voices that say the sentences of the list |
+| `sample-en.mp3`, `sample-vi.mp3` | synthetic voices: the sentences of the list, and a weather forecast for the TV |
 | `train.py` | speaks the training material and trains the network |
 | `test.js` | the checks |
 
@@ -114,4 +114,4 @@ How the network was made is described at the top of `train.py`.
 
 Made for NeuroQuest, December 2026. Claude, an AI assistant by Anthropic, suggested several ideas, of which I chose this one, and made the code, the drawings, the texts and the tests.
 
-Voices: [Piper](https://github.com/rhasspy/piper) with [LibriTTS-R](https://www.openslr.org/141/) and [VAIS-1000](https://ieee-dataport.org/documents/vais-1000-vietnamese-speech-synthesis-corpus) (both CC BY 4.0), and espeak-ng for a part of the training. Word lists: [wordfreq](https://github.com/rspeer/wordfreq) (CC BY-SA 4.0) and the [CMU Pronouncing Dictionary](http://www.speech.cs.cmu.edu/cgi-bin/cmudict). Values of the speech index: the R package [SII](https://github.com/cran/SII). Fonts: [Phudu](https://github.com/duongtrtype/DTPhudu) by Dương Trần, made after hand-painted Vietnamese shop signs, and [Lexend](https://www.lexend.com), both SIL Open Font License. The TIMIT sample, the voices trained on VIVOS and the Cambridge simulator were only used for measuring and are not part of this repository. Code: [MIT](LICENSE).
+Voices: the English ones come from [Piper](https://github.com/rhasspy/piper) with [LibriTTS-R](https://www.openslr.org/141/) (CC BY 4.0), the Vietnamese ones from [ViVút](https://github.com/toantranct/vivut-tts) (Apache 2.0). In the Vietnamese sentences, stress and melody were set word by word, partly after a reading by [Supertonic 3](https://github.com/supertone-inc/supertonic) (OpenRAIL-M). The network learned from Piper with LibriTTS-R and [VAIS-1000](https://ieee-dataport.org/documents/vais-1000-vietnamese-speech-synthesis-corpus) (both CC BY 4.0) and from espeak-ng. Word lists: [wordfreq](https://github.com/rspeer/wordfreq) (CC BY-SA 4.0) and the [CMU Pronouncing Dictionary](http://www.speech.cs.cmu.edu/cgi-bin/cmudict). Values of the speech index: the R package [SII](https://github.com/cran/SII). Fonts: [Phudu](https://github.com/duongtrtype/DTPhudu) by Dương Trần, made after hand-painted Vietnamese shop signs, and [Lexend](https://www.lexend.com), both SIL Open Font License. The TIMIT sample, the voices trained on VIVOS and the Cambridge simulator were only used for measuring and are not part of this repository. Code: [MIT](LICENSE).

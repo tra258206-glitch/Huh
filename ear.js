@@ -175,12 +175,24 @@ export function pitch(a, gain, from, to, q = .5) {
 /** Repeatable random numbers, so that the same take always sounds the same. */
 export function dice(seed) { return () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 } }
 
-/** Filter a sound with a per-band power gain (smooth between bands) and add the echo of the room. */
+/** The first 50 ms of echo in a room of 5 by 4 by 2.5 metres: every bounce off the walls as [delay in s, strength] (mirror images, Allen & Berkley 1979). */
+let bounces = null
+function firstEcho() {
+  const size = [5, 4, 2.5], you = [.7, 1.4, 1.5], her = [4.6, 2.3, 1.1], way = m => Math.hypot(...m.map((v, i) => v - her[i])), straight = way(you), list = [], both = [0, 1], turns = [-2, -1, 0, 1, 2]
+  for (const nx of turns) for (const ny of turns) for (const nz of turns) for (const px of both) for (const py of both) for (const pz of both) {
+    const n = [nx, ny, nz], p = [px, py, pz], hits = n.reduce((s, v, i) => s + Math.abs(v) + Math.abs(v - p[i]), 0), far = way(you.map((v, i) => (p[i] ? -v : v) + 2 * n[i] * size[i])), delay = (far - straight) / 343
+    if (hits && delay < .05) list.push([delay, .9 ** hits * straight / far])
+  }
+  return list
+}
+/** Filter a sound with a per-band power gain (smooth between bands) and add the echo of the room: first single bounces, then a smooth tail. */
 function inRoom(x, scene) {
   const { direct, early, late } = room(scene), tail = Math.round(RATE * ROOM.rt), size = 2 ** Math.ceil(Math.log2(x.length + tail)), re = new Float64Array(size), im = new Float64Array(size), hr = new Float64Array(size), hi = new Float64Array(size)
-  re.set(x); const rnd = dice(7); let s = 0
-  for (let i = 0; i < tail; i++) { const v = (rnd() + rnd() + rnd() - 1.5) * Math.exp(-6.91 * i / tail) * clip(i / (RATE * .004)); hr[i] = v; s += v * v }
-  const g = Math.sqrt((early + late) / s); for (let i = 0; i < tail; i++) hr[i] *= g
+  re.set(x); const rnd = dice(7), cut = Math.round(RATE * .05); let s1 = 0, s2 = 0; bounces ||= firstEcho()
+  for (const [t, a] of bounces) hr[Math.round(t * RATE)] += a
+  for (let i = Math.round(RATE * .02); i < tail; i++) hr[i] += (rnd() + rnd() + rnd() - 1.5) * .12 * Math.exp(-6.91 * i / tail) * clip((i / RATE - .02) / .03)
+  for (let i = 0, was = 0, y = 0; i < tail; i++) { y = hr[i] - was + .975 * y; was = hr[i]; hr[i] = y; if (i < cut) s1 += y * y; else s2 += y * y }      // walls do not boom below 100 Hz
+  for (let i = 0; i < tail; i++) hr[i] *= Math.sqrt(i < cut ? early / s1 : late / s2)
   fft(re, im); fft(hr, hi); const gain = F.map((f, b) => [f, db(direct[b])])
   for (let k = 0; k < size; k++) {
     const f = Math.min(k, size - k) * RATE / size, d = direct[0] ? 10 ** (curve(gain, f) / 20) : 0, a = hr[k] + d, b = hi[k], r = re[k]
@@ -189,7 +201,7 @@ function inRoom(x, scene) {
   fft(re, im, true); return Float64Array.from(re.subarray(0, x.length + Math.round(tail / 2)))
 }
 
-/** A television presenter who speaks no language at all: a buzzing source through three moving formants. */
+/** A stand-in for the television while the real programme is not loaded: a buzzing source through three moving formants, no language at all. */
 export function mumble(seconds, seed = 11) {
   const n = Math.round(seconds * RATE), y = new Float64Array(n), rnd = dice(seed), st = [0, 0, 0, 0, 0, 0]; let phase = 0, left = 0, f = [500, 1500, 2500], goal = f, amp = 0, hush = 0, voice = 1, pitch = 118, last = 0
   for (let i = 0; i < n; i++) {
@@ -208,7 +220,9 @@ function speechShaped(x, level) {
   for (let k = 0; k < size; k++) { const f = Math.min(k, size - k) * RATE / size, v = f < 60 ? 0 : 10 ** ((curve(g, f) + level - NORMAL_LEVEL) / 20); re[k] *= v; im[k] *= v }
   fft(re, im, true); return re.subarray(0, x.length)
 }
-let presenter = null
+let programme = null, presenter = null
+/** What is on television: a recording at 24 000 samples a second. */
+export function tune(x) { programme = x; presenter = null }
 
 /** How much more sound a healthy ear needs at each frequency than at 1000 Hz (ISO 389-7, free field). */
 const QUIET = [[125, 19.7], [250, 9], [500, 2], [750, 0], [1500, 0], [2000, -3.7], [3000, -8.2], [4000, -7.8], [6000, 1.9], [8000, 10.2], [10000, 11.5]]
@@ -272,7 +286,7 @@ export function cochlea(x, hearing) {
 /** The whole journey as sound. gain: digital level to dB SPL at 1 m. Returns digital samples on the same scale as x. */
 export function listen(x, gain, scene, hearing) {
   const unit = 10 ** (gain / 20); let y = inRoom(x, scene); for (let i = 0; i < y.length; i++) y[i] *= unit
-  if (scene.tv) { presenter ||= speechShaped(mumble(9), ROOM.tv); for (let i = 0; i < y.length; i++) y[i] += presenter[(i + 4000) % presenter.length] }
+  if (scene.tv) { presenter ||= speechShaped(inRoom(programme || mumble(9), { far: 2.5 }), ROOM.tv); for (let i = 0; i < y.length; i++) y[i] += presenter[(i + 4000) % presenter.length] }
   if (hearing.some(([, l]) => l > 0)) y = cochlea(y, hearing)
   return Float32Array.from(y, v => v / unit)
 }

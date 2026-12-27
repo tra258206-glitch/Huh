@@ -1,8 +1,8 @@
 // app.js: the page. Records a sentence, lets its letters sink to where they reach, and keeps the room and the numbers in step.
 
-import { RATE, NORMAL_LEVEL, HEARING, analyse, resample, reach, strength, listen, curve, place as deep, pitch, pitchAt } from './ear.js'
+import { RATE, NORMAL_LEVEL, HEARING, analyse, resample, reach, strength, listen, tune, curve, place as deep, pitch, pitchAt } from './ear.js'
 import { spell, hear, time, inWords } from './letters.js'
-import { TEXT, SOURCES, SAMPLES, guesses, language } from './words.js'
+import { TEXT, SOURCES, SAMPLES, NEWS, guesses, language } from './words.js'
 
 const $ = s => document.querySelector(s), el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids.filter(k => k != null)); return e }
 const store = { get: k => { try { return localStorage.getItem('huh-' + k) } catch { return null } }, set: (k, v) => { try { localStorage.setItem('huh-' + k, v) } catch { /* private window */ } } }
@@ -44,17 +44,20 @@ function fit() {
 }
 const raise = (box, s) => { box.style.setProperty('--s', s.toFixed(3)); box.classList.toggle('full', s > .93) }
 
+/** Where the two of you are, and what the buttons in the room say. */
+function stage() {
+  $('#tv').setAttribute('aria-pressed', scene.tv); $('#tvLabel').textContent = scene.tv ? T.tvOff : T.tvOn; $('#turn').hidden = !scene.back
+  const you = $('#you'); you.classList.toggle('back', scene.back); $('#room').style.setProperty('--x', place()); const where = scene.next ? T.next : T.m(scene.far < 1 ? scene.far.toFixed(1) : String(Math.round(scene.far * 2) / 2)); $('#tape span').textContent = where
+  you.setAttribute('aria-label', T.you); you.setAttribute('aria-valuenow', Math.round(place())); you.setAttribute('aria-valuetext', where)
+}
 let result = null
 function show(calm = true) {
-  if (!takes[now]) return
+  stage(); if (!takes[now]) return
   result = measure(now, scene); boxes.forEach((b, i) => raise(b, result.got[i])); const p = percent(result.all), mood = result.sii < .3 ? 0 : result.sii < .45 ? 1 : 2, bubble = $('#bubble')
   if (bubble.textContent !== T.huh[mood]) { bubble.textContent = T.huh[mood]; bubble.classList.remove('pop'); void bubble.offsetWidth; bubble.classList.add('pop') }
   $('#gran').classList.toggle('ok', mood === 2)
   const v = $('#verdict'), list = Object.keys(takes); v.innerHTML = T.verdict(p) + (now === 'sample' ? `<small>${T.sample}</small>` : '')
   if (list.length > 1) v.append(el('span', { className: 'takes' }, ...list.map(k => { const b = el('button', { type: 'button', onclick: () => { halt(); now = k; letters(); show() } }, `${T.style[k]} ${percent(measure(k, scene).all)}%`); b.setAttribute('aria-pressed', k === now); return b })))
-  $('#tv').setAttribute('aria-pressed', scene.tv); $('#tvLabel').textContent = scene.tv ? T.tvOff : T.tvOn; $('#turn').hidden = !scene.back
-  const you = $('#you'); you.classList.toggle('back', scene.back); $('#room').style.setProperty('--x', place()); const where = scene.next ? T.next : T.m(scene.far < 1 ? scene.far.toFixed(1) : String(Math.round(scene.far * 2) / 2)); $('#tape span').textContent = where
-  you.setAttribute('aria-label', T.you); you.setAttribute('aria-valuenow', Math.round(place())); you.setAttribute('aria-valuetext', where)
   ear(); clearTimeout(later); later = setTimeout(() => { moves(); brain() }, calm ? 0 : 160)
 }
 let later = 0
@@ -229,7 +232,7 @@ async function record(style = 'normal') {
       const raw = new Float32Array(n); let o = 0; for (const p of parts) { raw.set(p, o); o += p.length }
       const take = n ? prepare(raw, sr) : { why: 'quiet' }; document.body.classList.remove('recording'); face.querySelector('span').textContent = takes.normal || !take.why ? T.again : T.say
       if (take.why || !take.match) { if (result) show(); return note(T.err[take.why || 'other']) }
-      note(''); document.body.classList.remove('empty'); if (style === 'normal') takes = { normal: take }; else takes[style] = take; now = style; letters(); show(); play('her')
+      note(''); document.body.classList.remove('empty', 'loading'); if (style === 'normal') takes = { normal: take }; else takes[style] = take; now = style; letters(); show(); play('her')
     }, 40)
   } }
 }
@@ -237,18 +240,21 @@ $('#say').onclick = () => record()
 
 // ───────────────────────────────────────────────────────── choosing the sentence, the listener, the language
 
-const voices = {}
+const voices = {}; let channel = ''
 /** The sentences of the list can be heard in a sample voice, so that nobody has to use a microphone to look around. */
 async function sample() {
   const i = T.sentences.indexOf(text), code = lang; if (i < 0) return false
   try {
     voices[code] ||= fetch(`sample-${code}.mp3`).then(r => r.arrayBuffer()).then(d => new Promise((ok, no) => new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, 2, 44100).decodeAudioData(d, ok, no)))
-    const b = await voices[code], [from, to] = SAMPLES[code][i], take = prepare(b.getChannelData(0).slice(from * b.sampleRate, to * b.sampleRate), b.sampleRate)
+    const b = await voices[code], cut = ([from, to]) => b.getChannelData(0).slice(from * b.sampleRate, to * b.sampleRate), take = prepare(cut(SAMPLES[code][i]), b.sampleRate); if (channel !== code) { channel = code; tune(resample(cut(NEWS[code]), b.sampleRate)); cooked.clear() }
     if (take.why || code !== lang || text !== T.sentences[i]) return false
     takes = { sample: take }; now = 'sample'; return true
   } catch { voices[code] = null; return false }
 }
-async function use(sentence) { halt(); scrollTo(0, 0); text = sentence; tongue = T.sentences.includes(text) ? lang : language(text, lang); takes = {}; result = null; letters(); boxes.forEach(b => raise(b, 1)); $('#verdict').textContent = T.read; document.body.classList.add('empty'); if (await sample()) { document.body.classList.remove('empty'); letters(); show() } }
+async function use(sentence) {
+  halt(); scrollTo(0, 0); text = sentence; tongue = T.sentences.includes(text) ? lang : language(text, lang); takes = {}; result = null; letters(); boxes.forEach(b => raise(b, 1)); const c = document.body.classList; c.add('empty'); c.toggle('loading', T.sentences.includes(text)); $('#verdict').innerHTML = T.verdict(20) + `<small>${T.sample}</small>`; stage()   // loading: keeps the space, so that nothing jumps
+  if (await sample()) { c.remove('empty', 'loading'); letters(); show() } else if (text === sentence && !takes[now]) { c.remove('loading'); $('#verdict').textContent = T.read; stage() }
+}
 
 function choices() {
   const box = $('.choices'); box.textContent = ''
@@ -275,7 +281,7 @@ $('#change').onclick = () => {
   fill(); input.value = ''; d.returnValue = ''; d.showModal(); d.scrollTop = 0; $('#pickNo').onclick = () => d.close('')
   d.onclose = () => { const typed = input.value.replace(/\s+/g, ' ').trim(), s = inWords(typed, language(typed, lang)); if (d.returnValue !== 'use' || !/\p{L}/u.test(s)) return; if (!T.sentences.includes(s)) mine([s, ...mine().filter(q => q !== s)]); use(s) }
 }
-let timer; addEventListener('resize', () => { clearTimeout(timer); timer = setTimeout(() => { fit(); if (result) show() }, 120) })
+let timer; addEventListener('resize', () => { clearTimeout(timer); timer = setTimeout(() => { fit(); show() }, 120) })
 new ResizeObserver(([r]) => $('#room').style.setProperty('--h', r.contentRect.height / 100 + 'px')).observe($('#room'))   // one hundredth of the height of the room
 
 if (store.get('who') in HEARING) who = store.get('who')

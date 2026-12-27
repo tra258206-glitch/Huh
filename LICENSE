@@ -23,8 +23,11 @@ SOFTWARE.
 Not covered by this licence:
 - the fonts Phudu and Lexend inside styles.css: SIL Open Font License 1.1
   (https://openfontlicense.org)
-- the voices in sample-en.mp3 and sample-vi.mp3, made with Piper from the
-  LibriTTS-R and VAIS-1000 recordings: Creative Commons Attribution 4.0
+- the voices in sample-en.mp3, made with Piper from the LibriTTS-R recordings:
+  Creative Commons Attribution 4.0
+- the voices in sample-vi.mp3, made with ViVut 1.0 (Copyright 2026 The ViVut
+  contributors): Apache License 2.0; the melody of the sentences was set partly
+  after a reading by Supertonic 3 (Supertone Inc.): OpenRAIL-M
 - the word lists at the end of words.js, chosen with wordfreq: Creative Commons
   Attribution-ShareAlike 4.0; the English sounds next to them come from the CMU
   Pronouncing Dictionary (BSD licence)
