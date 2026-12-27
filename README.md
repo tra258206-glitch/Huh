@@ -1,10 +1,10 @@
 # Huh?
 
-**Say a sentence and hear what is left of it in a hard-of-hearing ear. Then find out what helps Grandma most: coming closer, turning the TV off, speaking louder, or speaking clearly.**
+**Type or say a sentence and hear what is left of it in a hard-of-hearing ear. Then find out what helps Grandma most: coming closer, turning the TV off, speaking louder, or speaking clearly.**
 
-[**Try it**](https://tra258206-glitch.github.io/Huh/) (phone or computer, English and Vietnamese, nothing to install). A sample voice is ready, so you don't need a microphone to look around.
+[**Try it**](https://tra258206-glitch.github.io/Huh/) (phone or computer, English and Vietnamese, nothing to install). The page reads every sentence you type aloud by itself, so you don't need a microphone.
 
-![A living room with a mint green wall. On the wall stands the sentence "Grandma, your sister is coming at six" in big red letters. Most letters have sunk below a green line, and only 18% of the sentence reaches her. Grandma sits in her chair with a hand behind her ear and asks: Huh? The speaker stands four metres away with her back turned, and the television is on.](screenshot.jpg)
+![A living room with a mint green wall. On the wall stands the sentence "Grandma, your sister is coming at six" in big red letters. Most letters have sunk below a green line, and only 19% of the sentence reaches her. Grandma sits in her chair with a hand behind her ear and asks: Huh? The speaker stands four metres away with her back turned, and the television is on. In the bar at the bottom you choose who speaks, a girl or a boy.](screenshot.jpg)
 
 ## The question
 
@@ -16,14 +16,18 @@ Many apps test or train the person who can't hear well. This one trains the pers
 
 1. **See and hear what gets through.** Every letter stands on a green line, the limit of her hearing. What is lost sinks below it. Press *She hears* and the letters come up one by one, at the moment you say them, only as far as they reach.
 2. **Change the room.** Drag yourself closer or into the next room, turn around, switch the television off. The letters rise or sink while you move, and Grandma answers.
-3. **Use your own sentence and your own voice.** Type any sentence you like; it stays in your list, on your device. Then say it normally, then louder, then slowly and clearly, and compare. The page tells you whether your S, T, K, F and H got louder too, or only your vowels.
-4. **Look into her ear and her brain.** A spiral shows where in the inner ear each letter is caught and how much hearing is lost there. Below it, every word lists the other words that would have sounded the same to her.
-5. **Save a picture for the family chat**, with your sentence from across the room and from right beside her.
+3. **Use your own sentence.** Type anything, and a computer voice reads it: as usual, louder, or slowly and clearly. Choose a girl or a boy, and the person in the room changes with the voice. Your sentences stay in a list on your device.
+4. **Or use your own voice.** Press the red button, say the sentence normally, then louder, then slowly, and compare. The page tells you whether your S, T, K, F and H got louder too, or only your vowels.
+5. **Look into her ear and her brain.** A spiral shows where in the inner ear each letter is caught and how much hearing is lost there. Below it, every word lists the other words that would have sounded the same to her.
+6. **Save a picture for the family chat**, with your sentence from across the room and from right beside her.
 
 ## How it works
 
 ```mermaid
 flowchart LR
+  T["Any sentence<br>you type"] --> C["voice.js, english.js<br>a girl or a boy<br>reads it aloud"]
+  C --> L
+  C --> R
   V["Your voice<br>(stays on your device)"] --> L["letters.js<br>small neural network:<br>when is each letter spoken?"]
   V --> R["ear.js<br>the room, the TV,<br>your back turned"]
   R --> H["ear.js<br>her hearing loss"]
@@ -35,7 +39,7 @@ flowchart LR
 
 | Step | What the page does | Where it comes from |
 | --- | --- | --- |
-| The voice | Your normal voice counts as everyday speech, 62 dB at one metre. A louder take is measured against it. | ANSI S3.5-1997 |
+| The voice | A normal voice counts as everyday speech, 62 dB at one metre. If you record yourself, your louder take is measured against your normal one. When the computer voice speaks up, every band grows as in the standard's average of real speakers. | ANSI S3.5-1997 |
 | The room | A [furnished living room](https://koreascience.kr/article/JAKO201525961552827.pdf): 50 m³ and half a second of echo. Echo in the first 50 ms helps, later echo blurs. Behind your head the high sounds are weaker, up to 26 dB. | [Barron and Lee's theory](https://www.akutek.info/Papers/MB_ConcertHall_SoundLevels.pdf); [Rennies et al., 2022](https://pmc.ncbi.nlm.nih.gov/articles/PMC9772954/); [Monson et al., 2012](https://pmc.ncbi.nlm.nih.gov/articles/PMC3407162/) |
 | The hearing loss | Three typical losses, or the numbers from her own hearing test. | [ISO 7029:2017](https://pmc.ncbi.nlm.nih.gov/articles/PMC9347294/), median for women at 80; [Bisgaard et al., 2010](https://doi.org/10.1177/1084713810379609), N3 and N4 |
 | How much arrives | The speech intelligibility index: in 18 frequency bands, how much of the voice stands above noise and hearing limit, weighted by how much each band matters. The page uses the same formula once more for every single letter. | ANSI S3.5-1997; the version for letters is ours |
@@ -50,6 +54,8 @@ flowchart LR
 **Why it tires her.** The brain fills the gaps with what makes sense. That [costs effort](https://pmc.ncbi.nlm.nih.gov/articles/PMC5821557/), and the effort is [missing for remembering](https://doi.org/10.1080/02724980443000151) what was said.
 
 **The neural network** knows only one thing: which of 27 sounds it hears in every hundredth of a second. It has 75,000 numbers and runs in the page. It learned from synthetic voices only (904 English ones, a Vietnamese one, and the robot voices of espeak-ng), because a computer that speaks also knows when each sound starts and ends. The sentence is known, so nothing has to be recognised: the page finds the best way to lay the spelling along the recording, and silent letters may stay silent.
+
+**The computer voices.** Nobody should need a microphone just to try a sentence. For Vietnamese, `voice.js` runs the network of [ViVút 1.0](https://github.com/toantranct/vivut-tts) (870,000 numbers), written anew in plain JavaScript; with the same input it makes the same sound as the original. By itself it reads rather flatly. So the page decides which word carries the sentence, which ones slip by and where the voice rises, with rules taken from eight sentences whose melody was set by hand. Our first version swallowed the small words and sounded as if it was whispering, so now they last longer and the voice has less breath in it. The girl's questions sounded like howling at first: what is lively in a low voice is too much in a high one, so her melody moves less. After that she still had a slight foreign accent. Next to recordings of women from northern Vietnam, her CH and TR hissed like TS, her D and GI were too faint, and some tones had gone flat. Now her consonants follow those recordings, and most of her melody and timing is the network's own again. English sentences are read by [tiny-voca](https://github.com/n4ze3m/tiny-voca), whose JavaScript version we use almost unchanged. Each language has a girl and a boy, and everything runs on your device. The English numbers (8 MB) are only loaded when you type an English sentence.
 
 ## What the model says
 
@@ -82,8 +88,9 @@ This is a model with synthetic voices, not an experiment with patients. Louder v
 | Does the simulated ear sound right? | Compared with the [simulator from Cambridge](https://claritychallenge.org/blog/Hearing%20loss%20simulation) on four sentences, three losses and two loudness levels: half of the 12,335 audible spots (10 ms, one band) differ by less than 1.5 dB. |
 | Are the letters found at the right time? | On 160 recordings of 16 real speakers with sounds marked by hand (TIMIT sample), the right letter was showing in the middle of 88.5% of 4,815 sounds. Word edges were off by 20 ms in the middle case. |
 | Also in Vietnamese? | With 66 synthetic voices that were not used for training: 83.8% of 2,605 sounds. |
+| Do the computer voices say what you typed? | A speech recogniser understood 97.9% of the words in 200 Vietnamese sentences that are not in the list, and 99.1% in 90 English ones, each read by the girl and by the boy. |
 
-`node --test test.js` runs 16 checks in two seconds.
+`node --test test.js` runs 19 checks in a few seconds.
 
 ## Limits
 
@@ -104,14 +111,16 @@ How the network was made is described at the top of `train.py`.
 | `app.js` | recording, sinking letters, moving around |
 | `ear.js` | the room, the hearing loss, the index, the sound she hears |
 | `letters.js`, `weights.js` | when each letter is spoken |
+| `voice.js`, `voice.bin` | reads any Vietnamese sentence aloud |
+| `english.js`, `tiny-voca-js.gguf` | reads any English sentence aloud |
 | `words.js` | all texts, and the words that would sound the same |
 | `mic.js` | hands the raw microphone signal to the page |
-| `sample-en.mp3`, `sample-vi.mp3` | synthetic voices: the sentences of the list, and a weather forecast for the TV |
+| `sample-en.mp3`, `sample-vi.mp3` | the sentences of the list, read by the girl and the boy, and a weather forecast for the TV |
 | `train.py` | speaks the training material and trains the network |
 | `test.js` | the checks |
 
 ## Credits
 
-Made for NeuroQuest, December 2026. Claude, an AI assistant by Anthropic, suggested several ideas, of which I chose this one, and made the code, the drawings, the texts and the tests.
+Made for NeuroQuest, December 2026. Claude, an AI assistant by Anthropic, suggested several ideas, of which I chose this one, and made the code, the drawings, the texts and the tests. I tried the versions out, asked for what was missing and chose the voices by ear.
 
-Voices: the English ones come from [Piper](https://github.com/rhasspy/piper) with [LibriTTS-R](https://www.openslr.org/141/) (CC BY 4.0), the Vietnamese ones from [ViVút](https://github.com/toantranct/vivut-tts) (Apache 2.0). In the Vietnamese sentences, stress and melody were set word by word, partly after a reading by [Supertonic 3](https://github.com/supertone-inc/supertonic) (OpenRAIL-M). The network learned from Piper with LibriTTS-R and [VAIS-1000](https://ieee-dataport.org/documents/vais-1000-vietnamese-speech-synthesis-corpus) (both CC BY 4.0) and from espeak-ng. Word lists: [wordfreq](https://github.com/rspeer/wordfreq) (CC BY-SA 4.0) and the [CMU Pronouncing Dictionary](http://www.speech.cs.cmu.edu/cgi-bin/cmudict). Values of the speech index: the R package [SII](https://github.com/cran/SII). Fonts: [Phudu](https://github.com/duongtrtype/DTPhudu) by Dương Trần, made after hand-painted Vietnamese shop signs, and [Lexend](https://www.lexend.com), both SIL Open Font License. The TIMIT sample, the voices trained on VIVOS and the Cambridge simulator were only used for measuring and are not part of this repository. Code: [MIT](LICENSE).
+Voices inside the page: [ViVút 1.0](https://github.com/toantranct/vivut-tts), built on [Chotu-TTS](https://github.com/KingNish24/chotu-tts), for Vietnamese, and [tiny-voca](https://github.com/n4ze3m/tiny-voca) with dizione by Muhammed Nazeem for English (all Apache 2.0). The weather forecast on the English TV is read by Piper with LibriTTS-R. The melody of the eight Vietnamese sentences in the list was set word by word, partly after a reading by [Supertonic 3](https://github.com/supertone-inc/supertonic) (OpenRAIL-M). The network that finds the letters learned from [Piper](https://github.com/rhasspy/piper) with [LibriTTS-R](https://www.openslr.org/141/) and [VAIS-1000](https://ieee-dataport.org/documents/vais-1000-vietnamese-speech-synthesis-corpus) (both CC BY 4.0) and from espeak-ng. Word lists: [wordfreq](https://github.com/rspeer/wordfreq) (CC BY-SA 4.0) and the [CMU Pronouncing Dictionary](http://www.speech.cs.cmu.edu/cgi-bin/cmudict). Values of the speech index: the R package [SII](https://github.com/cran/SII). Fonts: [Phudu](https://github.com/duongtrtype/DTPhudu) by Dương Trần, made after hand-painted Vietnamese shop signs, and [Lexend](https://www.lexend.com), both SIL Open Font License. The TIMIT sample, the voices trained on VIVOS, the Cambridge simulator and the example recordings of [VieNeu-TTS](https://github.com/pnnbao97/VieNeu-TTS) and [viet-tts](https://github.com/dangvansam/viet-tts) were only used for measuring and are not part of this repository. Code: [MIT](LICENSE).

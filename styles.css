@@ -40,7 +40,7 @@ header p { font-size: 14.500px; line-height: 1.25; max-width: 11.500em }
 #playHer { background: var(--dado); border-color: var(--dado); color: #fff }
 .listen button.on { box-shadow: 0 0 0 4px var(--sun) }
 
-.empty:not(.loading) .listen, .empty #moves, .empty #ear, .empty #brain { display: none } .loading .listen, .loading #verdict { visibility: hidden } .empty #bubble, .recording #verdict, .recording .listen, .recording #bubble { visibility: hidden }
+.empty:not(.loading):not(.waiting) .listen, .empty #moves, .empty #ear, .empty #brain { display: none } .loading .listen, .loading #verdict, .waiting .listen { visibility: hidden } .empty #bubble, .recording #verdict, .recording .listen, .recording #bubble { visibility: hidden }
 
 /* ─── the room ─── */
 #room { --floor: 36px; position: relative; flex: 1; min-height: 196px; max-height: 420px; margin-top: auto; --h: 2.660px; touch-action: pan-y; user-select: none; -webkit-user-select: none;
@@ -67,8 +67,8 @@ header p { font-size: 14.500px; line-height: 1.25; max-width: 11.500em }
 #you::after { content: ''; position: absolute; inset: -10px -22px }
 #you:active { cursor: grabbing } #you.glide { transition: left .6s cubic-bezier(.4, 0, .2, 1) }
 .talk { transform-box: fill-box; transform-origin: 50% 0 }
-:lang(vi) .girl, :lang(en) .lady { display: none }                          /* the sample voices: a girl and a man on television in English, a boy and a woman in Vietnamese */
-#you .talk { transform: scaleY(.45) } .speaking #you .talk, #tv .talk { animation: talk .28s infinite alternate }
+.boy .girl, :lang(en) .lady { display: none }                               /* the television: a man in English, a woman in Vietnamese */
+#you .talk, #talker .talk { transform: scaleY(.45) } .speaking #you .talk, #tv .talk { animation: talk .28s infinite alternate }
 @keyframes talk { from { transform: scaleY(.3) } to { transform: scaleY(1.15) } }
 #turn { position: absolute; z-index: 4; left: calc(var(--x) * 1%); translate: -42% 0; bottom: calc(var(--floor) + var(--h) * 66); min-height: 32px; padding: 4px 11px; border-radius: 6px; background: var(--sun); font-size: 14px; font-weight: 600; line-height: 1.2; white-space: nowrap } #turn::after { content: ''; position: absolute; inset: -8px } #turn.glide { transition: left .6s cubic-bezier(.4, 0, .2, 1) }
 #tape.glide { transition: left .6s cubic-bezier(.4, 0, .2, 1) }
@@ -77,9 +77,13 @@ header p { font-size: 14.500px; line-height: 1.25; max-width: 11.500em }
 
 /* ─── the bar with the microphone ─── */
 #bar { position: sticky; bottom: 0; z-index: 5; display: flex; align-items: center; justify-content: center; gap: 6px; min-height: var(--bar); padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); background: var(--ink); color: #fff }
+#talker { flex: none; display: flex; gap: 2px } .recording #talker { display: none }
+#talker button { display: flex; align-items: center; gap: 9px; min-width: 44px; min-height: 50px; padding: 0 2px; font-size: 16px; font-weight: 500 }
+#talker svg { width: 40px; height: 40px; border-radius: 50%; background: var(--wall); opacity: .42 } #talker [aria-checked=true] svg { opacity: 1; box-shadow: 0 0 0 3px var(--sun) }
+#talker span { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; white-space: nowrap }
 #say { flex: 1; max-width: 340px; display: flex; align-items: center; justify-content: center; gap: 11px; min-height: 56px; padding: 8px 14px; border-radius: 999px; background: var(--red); font-weight: 600; font-size: 18px; line-height: 1.2 }
 #say i { width: 18px; height: 18px; border-radius: 50%; background: #fff; flex: none; box-shadow: 0 0 0 calc(var(--loud, 0) * 16px) #fff5 }
-#say.live i { border-radius: 4px }
+#say.live i { border-radius: 4px } #say span, #change { text-wrap: balance }
 #change { min-height: 48px; padding: 6px 12px; font-size: 16px; font-weight: 500; line-height: 1.25; border-radius: 10px }
 #bar :focus-visible { outline-color: var(--sun) }
 #note { position: absolute; left: 50%; bottom: calc(100% + 10px); translate: -50%; width: max-content; max-width: calc(100vw - 28px); padding: 9px 16px; border-radius: 10px; background: var(--ink); color: #fff; font-size: 15.500px; line-height: 1.4; text-align: center } #note:empty { display: none }
@@ -125,9 +129,10 @@ dialog label { display: block; margin-top: 10px; font-weight: 600 } .type { disp
   header { padding: 18px 44px 0 } h1 { font-size: 42px } header p { font-size: 17px; max-width: none }
   #sentence { margin: 6px 44px 0 } #verdict { margin: 16px 0 14px 44px; font-size: 21px } .listen { margin: 16px 44px 14px 20px; align-self: start }
   #room { height: clamp(216px, 35svh, 470px); max-height: none; margin: 0; align-self: end; --floor: 42px } #bubble { right: 9% } #gran { left: 84% } #tape { right: 17% }
-  #bar { gap: 14px } #change { padding: 6px 18px } #say { flex: 0 1 320px }
+  #bar { gap: 14px } #talker { gap: 12px } #talker button { padding: 0 6px } #talker span { position: static; clip-path: none; width: auto; height: auto } #change { padding: 6px 18px } #say { flex: 0 1 320px }
 }
 @media (max-height: 700px) and (max-width: 819px) { :root { --bar: 70px } #room { --floor: 32px } #say { min-height: 50px } #sentence { margin-top: 2px } #verdict { margin-top: 7px } .listen { margin: 5px 18px 6px } .listen button { min-height: 44px } }
+@media (max-width: 345px) { #bar { gap: 3px; padding-left: 9px; padding-right: 7px } #say { gap: 8px; padding: 8px 10px; font-size: 16px } #change { padding: 6px 4px; font-size: 15px } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important } }
 
 /* ─── the letters ─── */

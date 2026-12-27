@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src data:; media-src 'self' blob:; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <title>Huh? Hear yourself through Grandma's ears</title>
-<meta name="description" content="Say a sentence and hear what is left of it in a hard-of-hearing ear. Then find out what helps: closer, slower, or the TV off.">
+<meta name="description" content="Type or say a sentence and hear what is left of it in a hard-of-hearing ear. Then find out what helps: closer, slower, or the TV off.">
 <meta name="theme-color" content="#cbe6d6">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23cbe6d6'/%3E%3Crect y='42' width='64' height='22' fill='%231f6b57'/%3E%3Cpath d='M22 22c0-9 6-13 12-13s12 4 12 11c0 9-10 9-10 18v4h-9v-5c0-10 9-11 9-16 0-3-2-4-4-4-3 0-4 2-4 5z' fill='%23cc2f23'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="styles.css">
@@ -73,6 +73,7 @@
 </section>
 
 <div id="bar">
+  <div id="talker" role="radiogroup"></div>
   <button type="button" id="say"><i aria-hidden="true"></i><span></span></button>
   <button type="button" id="change" data-t="change"></button>
   <p id="note" role="status"></p>

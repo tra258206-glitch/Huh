@@ -88,9 +88,16 @@ function inEnglish(n) {
   if (n < 1000) return ONES.en[Math.floor(n / 100)] + ' hundred' + (n % 100 ? ' and ' + inEnglish(n % 100) : '')
   const [size, , name] = BIG.find(([s]) => n >= s), rest = n % size; return inEnglish(Math.floor(n / size)) + ' ' + name + (rest ? (rest < 100 ? ' and ' : ' ') + inEnglish(rest) : '')
 }
+/** Short forms that everybody says in full: units, money, and the way teenagers type. */
+const SHORT = {
+  vi: [[/(\d)\s*kg(?!\p{L})/giu, '$1 cân'], [/(\d)\s*km(?!\p{L})/giu, '$1 cây số'], [/(\d)\s*m(?!\p{L})/gu, '$1 mét'], [/(\d)\s*°\s*C?(?!\p{L})/gu, '$1 độ'], [/(\d)\s*(?:đ|₫|vnđ|vnd)(?!\p{L})/giu, '$1 đồng'], [/\s*&\s*/g, ' và ']],
+  en: [[/\$\s*(\d+(?:\.\d+)?)/g, '$1 dollars'], [/(\d)\s*kg(?!\p{L})/giu, '$1 kilos'], [/(\d)\s*km(?!\p{L})/giu, '$1 kilometers'], [/(\d)\s*lbs?(?!\p{L})/giu, '$1 pounds'], [/(\d)\s*°\s*[CF]?(?!\p{L})/gu, '$1 degrees'], [/\s*&\s*/g, ' and ']],
+}
+const CHAT = { ko: 'không', k: 'không', hok: 'không', dc: 'được', đc: 'được', j: 'gì', r: 'rồi', vs: 'với', z: 'vậy', v: 'vậy', cx: 'cũng', nx: 'nữa', lm: 'làm', mn: 'mọi người', nma: 'nhưng mà', bjo: 'bây giờ', đt: 'điện thoại', hqua: 'hôm qua', hnay: 'hôm nay', ntn: 'như thế nào', ak: 'à', uk: 'ừ' }
 export function inWords(text, lang) {
   const vi = lang === 'vi', whole = vi ? inVietnamese : inEnglish, each = s => [...s].map(d => ONES[lang][d]).join(' '), say = s => s.length > 9 || s.length > 1 && s[0] === '0' ? each(s) : whole(+s)
-  let t = text.normalize('NFC').replace(/\d{1,3}(?:[.,]\d{3})+(?!\d)/g, s => s.replace(/[.,]/g, '')); 
+  let t = text.normalize('NFC').replace(/\d{1,3}(?:[.,]\d{3})+(?!\d)/g, s => s.replace(/[.,]/g, '')).replace(/(\p{L})([,;!?…])(?=\p{L})/gu, '$1$2 '); for (const [short, long] of SHORT[vi ? 'vi' : 'en']) t = t.replace(short, long)
+  if (vi) t = t.replace(/(^|[^\p{L}\d])([a-zđ]{1,4})(?![\p{L}\d])/giu, (all, before, w, at) => { const q = CHAT[w.toLowerCase()], big = w === w.toUpperCase(); return !q || big && (at || w.length > 1) ? all : before + (w[0] === w[0].toUpperCase() ? q[0].toUpperCase() + q.slice(1) : q) })
   const swap = (what, by) => { t = t.replace(what, (...m) => { const at = m.findIndex(x => typeof x === 'number'); return /\d/.test(t[m[at] - 1] || '') ? m[0] : by(...m.slice(1, at)) }) }      // never starts in the middle of a number
   if (vi) {
     swap(/(1)\/(2)(?!\d)/g, () => 'nửa'); swap(/(\d{1,2})\s*(?:h|g|giờ|:)\s*(\d{2})(?!\d)/giu, (h, m) => `${whole(+h)} giờ${+m ? ' ' + (m === '30' ? 'rưỡi' : whole(+m)) : ''}`)

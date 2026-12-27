@@ -10,17 +10,19 @@ const store = { get: k => { try { return localStorage.getItem('huh-' + k) } catc
 let lang = store.get('lang') || (navigator.language?.startsWith('vi') ? 'vi' : 'en'), T = TEXT[lang]
 let text = T.sentences[0], tongue = lang, words = [], takes = {}, now = 'sample'          // takes: sample, normal, loud, clear → { x, a, words, … }
 let scene = { far: 4, back: true, next: false, tv: true }, who = 'moderate', own = [35, 35, 40, 50, 60, 65]
+let talker = store.get('talker')                                                              // who speaks, 'girl' or 'boy'; until you choose, a girl in English and a boy in Vietnamese
+const speaker = () => talker === 'girl' || talker === 'boy' ? talker : lang === 'vi' ? 'boy' : 'girl'
 const OWN_HZ = [250, 500, 1000, 2000, 4000, 8000]
 const hearing = () => who === 'own' ? OWN_HZ.map((f, i) => [f, own[i]]) : HEARING[who]
 const note = s => { $('#note').textContent = s || '' }
 
 // ───────────────────────────────────────────────────────── how much of each letter reaches her
 
-/** Your normal voice counts as 62 dB at one metre; every other take is measured against it. */
-const gain = style => NORMAL_LEVEL - (style === 'sample' ? takes.sample : takes.normal).a.level
+/** What louder and slower are compared with: your own voice if you have recorded it, otherwise the computer's. It counts as 62 dB at one metre. */
+const usual = () => takes.normal ? 'normal' : 'sample', gain = () => NORMAL_LEVEL - takes[usual()].a.level
 /** Share of every letter group that gets through (0 to 1), and the average over the sounds of the sentence. */
 function measure(style, where) {
-  const take = takes[style], r = reach(take.a, gain(style), where, hearing()), units = take.words.flatMap(w => w.units), got = units.map(u => u.silent ? null : r.share(u.from, u.to)), said = got.filter(g => g !== null)
+  const take = takes[style], r = reach(take.a, gain(), where, hearing()), units = take.words.flatMap(w => w.units), got = units.map(u => u.silent ? null : r.share(u.from, u.to)), said = got.filter(g => g !== null)
   for (const w of take.words) for (const u of w.units) if (u.silent) { const i = units.indexOf(u), k = w.units.indexOf(u); got[i] = (k ? got[i - 1] : got.slice(i).find(g => g !== null)) ?? 0 }
   return { got, all: said.reduce((s, g) => s + g, 0) / (said.length || 1), sii: r.sii }
 }
@@ -95,26 +97,26 @@ function moves() {
   const row = (name, before, after, detail, button) => list.append(el('li', {}, el('b', {}, name), after == null ? null : gauge(before, after), after == null ? null : el('small', {}, el('strong', {}, `${percent(before)}% → ${percent(after)}%`), detail ? ' ' + detail : ''), button))
   for (const r of rows) row(T[r.id], here, r.after, r.id === 'turn' ? T.lips : '', el('button', { type: 'button', className: 'go', onclick: () => { go(r.to); scrollTo({ top: 0, behavior: 'smooth' }) } }, T.go))
   if (!rows.length) list.append(el('li', {}, T.best))
-  const base = takes.normal ? measure('normal', scene).all : null
-  for (const style of ['loud', 'clear']) row(T[style], base, takes[style] ? measure(style, scene).all : null, takes[style] ? compare(style) : '', el('button', { type: 'button', className: 'go rec', onclick: () => record(style) }, T.rec))
-  const foot = $('#movesFoot'); foot.textContent = ''; foot.append(el('button', { type: 'button', className: 'go', onclick: keep }, T.card)); if (takes.normal) foot.append(el('button', { type: 'button', className: 'go', onclick: copy }, T.copy))
+  const base = measure(usual(), scene).all, mine = !!takes.normal                                    // with your own voice you record these two, otherwise the computer reads again
+  for (const style of ['loud', 'clear']) row(T[style], base, takes[style] ? measure(style, scene).all : null, takes[style] ? compare(style) : '', el('button', { type: 'button', className: mine ? 'go rec' : 'go', onclick: () => mine ? record(style) : again(style) }, mine ? T.rec : T.go))
+  const foot = $('#movesFoot'); foot.textContent = ''; foot.append(el('button', { type: 'button', className: 'go', onclick: keep }, T.card)); foot.append(el('button', { type: 'button', className: 'go', onclick: copy }, T.copy))
 }
 /** Louder by how much, and did the faint consonants keep up with the vowels? Slower by how much, and how much time is that for every word? */
 function compare(style) {
-  const a = takes.normal, b = takes[style], round = Math.round, all = t => t.words.flatMap(w => w.units)
+  const a = takes[usual()], b = takes[style], round = Math.round, all = t => t.words.flatMap(w => w.units)
   const rise = (kind, lo, hi) => { const q = all(b), d = all(a).map((u, i) => u[kind] && !u.silent && !q[i].silent ? strength(b.a, q[i].from, q[i].to, lo, hi) - strength(a.a, u.from, u.to, lo, hi) : null).filter(x => x !== null).sort((x, y) => x - y); return d.length ? round(d[d.length >> 1]) : 0 }
   if (style === 'loud') return T.louder(round(b.a.level - a.a.level), rise('vowel', 160, 1000), rise('faint', 2000, 8000))
   return T.slower(round((1 - a.length / b.length) * 100), round((b.length - a.length) / a.words.filter(w => w.units.length).length * 100) * 10)
 }
 async function copy() {
-  const lines = [text, T.who[who][0] + '. ' + (scene.next ? T.next : T.m(scene.far.toFixed(1))) + (scene.tv ? ', TV' : ''), ...['normal', 'loud', 'clear'].filter(k => takes[k]).map(k => `${T.style[k]}: ${percent(measure(k, scene).all)}%` + (k === 'normal' ? '' : '. ' + compare(k))), ...options().rows.map(r => `${T[r.id]}: ${percent(options().here)}% → ${percent(r.after)}%`)]
+  const lines = [text, T.who[who][0] + '. ' + (scene.next ? T.next : T.m(scene.far.toFixed(1))) + (scene.tv ? ', TV' : ''), ...[usual(), 'loud', 'clear'].filter(k => takes[k]).map(k => `${T.style[k]}: ${percent(measure(k, scene).all)}%` + (k === usual() ? '' : '. ' + compare(k))), ...options().rows.map(r => `${T[r.id]}: ${percent(options().here)}% → ${percent(r.after)}%`)]
   try { await navigator.clipboard.writeText(lines.join('\n')) } catch { const a = el('textarea', { value: lines.join('\n') }); document.body.append(a); a.select(); document.execCommand('copy'); a.remove() }
   $('#movesFoot button:last-child').textContent = T.copied
 }
 
 /** One picture for the family chat: the same sentence from across the room and right beside her. */
 async function keep() {
-  const W = 1080, H = 1350, c = el('canvas', { width: W, height: H }), g = c.getContext('2d'), css = k => getComputedStyle(document.documentElement).getPropertyValue(k).trim(), style = takes.normal ? 'normal' : 'sample', words = takes[style].words
+  const W = 1080, H = 1350, c = el('canvas', { width: W, height: H }), g = c.getContext('2d'), css = k => getComputedStyle(document.documentElement).getPropertyValue(k).trim(), style = usual(), words = takes[style].words
   const say = (s, x, y, size, color, font = 'Phudu', weight = 800) => { g.font = `${weight} ${size}px ${font}`; g.fillStyle = color; g.fillText(s, x, y) }
   g.fillStyle = css('--wall'); g.fillRect(0, 0, W, H); g.fillStyle = css('--dado'); g.fillRect(0, 985, W, H); g.fillStyle = css('--deep'); g.fillRect(0, 985, W, 10); g.fillStyle = '#e9f5ee'; g.fillRect(0, 995, W, 7)
   const wall = (label, where, top) => {
@@ -154,7 +156,7 @@ function spiral() {
 /** Every letter goes where its sound is caught best; the same letter only once, and nobody on top of anybody else. */
 function spread() {
   const g = $('#spiral .spots'); if (!g) return; g.textContent = ''; spots = []; const take = takes[now]; if (!take) return
-  take.words.flatMap(w => w.units).forEach((u, i) => { if (u.silent) return; const t = u.text.toUpperCase(); let s = spots.find(q => q.t === t); if (!s) spots.push(s = { t, all: [], f: 0 }); s.all.push(i); s.f += Math.log(pitch(take.a, gain(now), u.from, u.to, u.faint ? .85 : .5)) })
+  take.words.flatMap(w => w.units).forEach((u, i) => { if (u.silent) return; const t = u.text.toUpperCase(); let s = spots.find(q => q.t === t); if (!s) spots.push(s = { t, all: [], f: 0 }); s.all.push(i); s.f += Math.log(pitch(take.a, gain(), u.from, u.to, u.faint ? .85 : .5)) })
   for (const s of spots) s.at = deep(Math.exp(s.f / s.all.length)); spots.sort((a, b) => a.at - b.at)
   const box = s => { const p = tube(s.at), size = p.wide * [0, 1.7, 1.4, 1.1][Math.min(3, s.t.length)]; return Object.assign(s, { x: p.x, y: p.y, size, w: size * .58 * s.t.length }) }; spots.forEach(box)
   for (let k = 0; k < 300; k++) { let moved = false; for (let i = 0; i < spots.length; i++) for (let j = i + 1; j < spots.length; j++) { const a = spots[i], b = spots[j]; if (Math.abs(a.x - b.x) < (a.w + b.w) / 2 && Math.abs(a.y - b.y) < (a.size + b.size) * .42) { a.at = Math.max(.02, a.at - .003); b.at = Math.min(.98, b.at + .003); box(a); box(b); moved = true } } if (!moved) break }
@@ -188,7 +190,7 @@ const peak = x => { let m = 1e-6; for (const v of x) m = Math.max(m, Math.abs(v)
 /** Her version, a little louder than in real life so that a small loudspeaker can carry it, but always quieter than yours. */
 function hers(take, style) {
   const key = [style, take.id, scene.far.toFixed(1), scene.back, scene.next, scene.tv, who, who === 'own' ? own : ''].join(); if (cooked.has(key)) return cooked.get(key)
-  const y = listen(take.x, gain(style), scene, hearing()), lift = Math.max(0, Math.min(15, take.a.level - analyse(y).level - 2)), g = 10 ** (lift / 20); for (let i = 0; i < y.length; i++) y[i] *= g
+  const y = listen(take.x, gain(), scene, hearing()), lift = Math.max(0, Math.min(15, take.a.level - analyse(y).level - 2)), g = 10 ** (lift / 20); for (let i = 0; i < y.length; i++) y[i] *= g
   if (cooked.size > 12) cooked.clear(); cooked.set(key, y); return y
 }
 async function play(side) {
@@ -203,9 +205,9 @@ $('#playYou').onclick = () => play('you'); $('#playHer').onclick = () => play('h
 // ───────────────────────────────────────────────────────── a new take
 
 let count = 0
-/** Cut the silence at both ends, find the letters. Returns null and a reason if the recording cannot be used. */
-function prepare(raw, sr) {
-  if (raw.filter(v => Math.abs(v) > .985).length > 12) return { why: 'clip' }
+/** Cut the silence at both ends, find the letters. Returns only a reason if the recording cannot be used. */
+function prepare(raw, sr, person) {
+  if (person && raw.filter(v => Math.abs(v) > .985).length > 12) return { why: 'clip' }
   let x = resample(raw, sr), a = analyse(x); const top = Math.max(...a.loud), quiet = [...a.loud].sort((p, q) => p - q)[Math.floor(a.n * .1)], on = [...a.loud].map((p, i) => p > Math.max(top * 4e-4, quiet * 4) ? i : -1).filter(i => i >= 0)
   if (on.length < 12 || top < 1e-7 || top / (quiet + 1e-12) < 30) return { why: 'quiet' }
   x = x.slice(Math.max(0, on[0] - 14) * RATE / 100, Math.min(a.n, on[on.length - 1] + 22) * RATE / 100); a = analyse(x)
@@ -214,7 +216,7 @@ function prepare(raw, sr) {
 }
 let live = null
 async function record(style = 'normal') {
-  if (live) return live.stop(); halt(); if (style !== 'normal' && !takes.normal) { note(T.firstNormal); scrollTo({ top: 0, behavior: 'smooth' }); return }
+  if (live) return live.stop(); halt()
   if (!navigator.mediaDevices?.getUserMedia || !window.AudioWorkletNode) return note(T.err.none)
   let stream, c; session('play-and-record'); audio()
   try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }); c = new (window.AudioContext || window.webkitAudioContext)(); await c.audioWorklet.addModule('mic.js'); await c.resume() } catch { stream?.getTracks().forEach(t => t.stop()); c?.close(); return note(T.err.mic) }
@@ -230,9 +232,9 @@ async function record(style = 'normal') {
     live = null; tap.port.onmessage = null; stream.getTracks().forEach(t => t.stop()); face.classList.remove('live'); face.querySelector('span').textContent = T.busy; const sr = c.sampleRate; c.close()
     setTimeout(() => {
       const raw = new Float32Array(n); let o = 0; for (const p of parts) { raw.set(p, o); o += p.length }
-      const take = n ? prepare(raw, sr) : { why: 'quiet' }; document.body.classList.remove('recording'); face.querySelector('span').textContent = takes.normal || !take.why ? T.again : T.say
+      const take = n ? prepare(raw, sr, true) : { why: 'quiet' }; document.body.classList.remove('recording'); face.querySelector('span').textContent = takes.normal || !take.why ? T.again : T.say
       if (take.why || !take.match) { if (result) show(); return note(T.err[take.why || 'other']) }
-      note(''); document.body.classList.remove('empty', 'loading'); if (style === 'normal') takes = { normal: take }; else takes[style] = take; now = style; letters(); show(); play('her')
+      note(''); document.body.classList.remove('empty', 'loading', 'waiting'); if (style === 'normal') takes = { normal: take }; else takes[style] = take; now = style; letters(); show(); play('her')
     }, 40)
   } }
 }
@@ -243,17 +245,48 @@ $('#say').onclick = () => record()
 const voices = {}; let channel = ''
 /** The sentences of the list can be heard in a sample voice, so that nobody has to use a microphone to look around. */
 async function sample() {
-  const i = T.sentences.indexOf(text), code = lang; if (i < 0) return false
+  const i = T.sentences.indexOf(text), code = lang, by = speaker(); if (i < 0) return false
   try {
     voices[code] ||= fetch(`sample-${code}.mp3`).then(r => r.arrayBuffer()).then(d => new Promise((ok, no) => new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, 2, 44100).decodeAudioData(d, ok, no)))
-    const b = await voices[code], cut = ([from, to]) => b.getChannelData(0).slice(from * b.sampleRate, to * b.sampleRate), take = prepare(cut(SAMPLES[code][i]), b.sampleRate); if (channel !== code) { channel = code; tune(resample(cut(NEWS[code]), b.sampleRate)); cooked.clear() }
-    if (take.why || code !== lang || text !== T.sentences[i]) return false
+    const b = await voices[code], cut = ([from, to]) => b.getChannelData(0).slice(from * b.sampleRate, to * b.sampleRate), take = prepare(cut(SAMPLES[code][by][i]), b.sampleRate); if (channel !== code) { channel = code; tune(resample(cut(NEWS[code]), b.sampleRate)); cooked.clear() }
+    if (take.why || code !== lang || by !== speaker() || text !== T.sentences[i]) return false
     takes = { sample: take }; now = 'sample'; return true
   } catch { voices[code] = null; return false }
 }
+const files = {}
+/** Loads a file once, and says how far it is when that takes a while. */
+const grab = url => files[url] ||= (async () => {
+  const r = await fetch(url), all = +r.headers.get('content-length'); if (!r.ok) throw new Error(url); if (!r.body || !(all > 3e6)) return r.arrayBuffer()
+  const parts = [], from = r.body.getReader(); let n = 0; for (;;) { const { done, value } = await from.read(); if (done) return new Blob(parts).arrayBuffer(); parts.push(value); n += value.length; if (document.body.classList.contains('empty')) $('#verdict').innerHTML = T.wait(Math.min(100, Math.round(n / all * 100))) + '<small>&nbsp;</small>' }
+})().catch(e => { delete files[url]; throw e })
+let drew = 0; const tick = async () => { if (performance.now() - drew > 16) { await new Promise(r => setTimeout(r)); drew = performance.now() } }      // lets the page move while the voice is computed
+/** Every other sentence is read by the app itself: as usual, louder, or slowly and clearly. */
+async function speak(style = 'normal') {
+  const want = text, by = speaker(), off = () => text !== want || by !== speaker() || takes.normal || live
+  try {
+    const { read } = await import(tongue === 'vi' ? './voice.js' : './english.js'), x = await read(want, style, { get: grab, tick, who: by }), take = off() ? { why: 'off' } : prepare(x, RATE); if (take.why) return false
+    now = style === 'normal' ? 'sample' : style; takes = { ...takes, [now]: Object.assign(take, { app: true }) }; return true
+  } catch { return false }
+}
+let reading = false
+async function again(style) {
+  if (reading) return; reading = true; halt(); session('playback'); audio(); note(T.learn); scrollTo({ top: 0, behavior: 'smooth' })
+  const ok = (takes.sample.app || await speak()) && await speak(style); reading = false; note(ok ? '' : takes.normal ? '' : T.err.voice); if (ok) { letters(); show(); play('her') }
+}
+/** Who speaks: the figure in the room and the computer voice change together. */
+function faces() {
+  const box = $('#talker'); $('#you').classList.toggle('boy', speaker() === 'boy'); box.setAttribute('aria-label', T.talker)
+  if (!box.firstChild) for (const k of ['girl', 'boy']) { const face = $('#you svg').cloneNode(true); face.setAttribute('viewBox', '7 3 58 58'); box.append(el('button', { type: 'button', className: k, onclick: () => swap(k) }, face, el('span'))) }
+  for (const b of box.children) { b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', b.className === speaker()); b.lastChild.textContent = T[b.className] }
+}
+async function swap(to) {
+  if (to === speaker() || live || reading) return; talker = to; store.set('talker', to); faces(); if (takes.normal) return     // your own voice stays your own
+  session('playback'); audio(); await use(text); if (takes.sample && to === speaker()) play('you')
+}
+let calls = 0
 async function use(sentence) {
-  halt(); scrollTo(0, 0); text = sentence; tongue = T.sentences.includes(text) ? lang : language(text, lang); takes = {}; result = null; letters(); boxes.forEach(b => raise(b, 1)); const c = document.body.classList; c.add('empty'); c.toggle('loading', T.sentences.includes(text)); $('#verdict').innerHTML = T.verdict(20) + `<small>${T.sample}</small>`; stage()   // loading: keeps the space, so that nothing jumps
-  if (await sample()) { c.remove('empty', 'loading'); letters(); show() } else if (text === sentence && !takes[now]) { c.remove('loading'); $('#verdict').textContent = T.read; stage() }
+  const call = ++calls; halt(); scrollTo(0, 0); text = sentence; tongue = T.sentences.includes(text) ? lang : language(text, lang); takes = {}; result = null; letters(); boxes.forEach(b => raise(b, 1)); const c = document.body.classList; const known = T.sentences.includes(text); c.add('empty'); c.toggle('loading', known); c.toggle('waiting', !known); $('#verdict').innerHTML = known ? T.verdict(20) + `<small>${T.sample}</small>` : T.learn + '<small>&nbsp;</small>'; stage()   // both keep the space, so that nothing jumps
+  const ok = await sample() || await speak(); if (call !== calls) return; if (ok) { c.remove('empty', 'loading', 'waiting'); letters(); show() } else if (!takes[now]) { c.remove('loading', 'waiting'); $('#verdict').textContent = T.read; stage() }
 }
 
 function choices() {
@@ -264,7 +297,7 @@ function choices() {
 }
 function dress() {
   T = TEXT[lang]; document.documentElement.lang = lang; document.title = T.title; document.querySelectorAll('[data-t]').forEach(e => { e.textContent = T[e.dataset.t] }); document.querySelectorAll('[data-lang]').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === lang))
-  $('#say span').textContent = T.say; choices(); spiral()
+  $('#say span').textContent = T.say; faces(); choices(); spiral()
   const a = $('#about div'); a.textContent = ''; for (const [h, p] of T.about) a.append(el('h3', {}, h), el('p', {}, p)); a.append(el('h3', {}, T.sourcesT), el('ul', {}, ...SOURCES.map(([name, url]) => el('li', {}, el('a', { href: url, target: '_blank', rel: 'noopener' }, name)))))
   const day = new Date(); $('#calendar b').textContent = day.getDate(); $('#calendar span').textContent = lang === 'vi' ? 'Tháng ' + (day.getMonth() + 1) : day.toLocaleDateString('en', { month: 'short' })
 }

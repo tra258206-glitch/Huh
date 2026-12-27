@@ -19,6 +19,7 @@ const WIN = 480, NFFT = 1024
 export const F    = [160,  200,  250,  315,  400,  500,  630,  800, 1000, 1250, 1600, 2000, 2500, 3150, 4000, 5000, 6300, 8000]
 export const IMPORTANCE = [.0083, .0095, .0150, .0289, .0440, .0578, .0653, .0711, .0818, .0844, .0882, .0898, .0868, .0844, .0771, .0527, .0364, .0185]
 export const NORMAL = [32.41, 34.48, 34.75, 33.98, 34.59, 34.27, 32.06, 28.30, 25.01, 23.00, 20.15, 17.32, 13.18, 11.55, 9.33, 5.31, 2.59, 1.13] // everyday speech, 1 m, dB per Hz
+const RAISED = [33.81, 33.92, 38.98, 38.57, 39.11, 40.15, 38.78, 36.37, 33.86, 31.89, 28.58, 25.32, 22.35, 20.15, 16.78, 11.47, 7.67, 5.07]         // the same people speaking up
 export const INNER = [.6, -1.7, -3.9, -6.1, -8.2, -9.7, -10.8, -11.9, -12.5, -13.5, -15.4, -17.7, -21.2, -24.2, -25.9, -23.6, -15.8, -7.1]          // the faintest a healthy ear can use
 export const NORMAL_LEVEL = 62.35               // the same everyday speech as one number, dB SPL
 const N = F.length, WIDTH = F.map(f => f * (2 ** (1 / 6) - 2 ** (-1 / 6)))
@@ -92,6 +93,13 @@ export function resample(x, from, to = RATE) {
     out[i] = s
   }
   return out
+}
+
+/** The same voice when it speaks up. People do not simply get louder: the middle of the voice grows most, the hiss of an S least. */
+export function raised(x) {
+  const size = 2 ** Math.ceil(Math.log2(x.length + 2048)), re = new Float64Array(size), im = new Float64Array(size), more = F.map((f, b) => [f, RAISED[b] - NORMAL[b]]); re.set(x); fft(re, im)
+  for (let k = 0; k < size; k++) { const g = 10 ** (curve(more, Math.min(k, size - k) * RATE / size) / 20); re[k] *= g; im[k] *= g }
+  fft(re, im, true); return Float32Array.from(re.subarray(0, x.length))
 }
 
 /** Level of every band in every 10 ms, as power per Hz in digital units, plus the long-term average of the spoken part. */
